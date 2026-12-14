@@ -1116,10 +1116,10 @@ def _read_case_hour_maps(inputs_case):
 
 def _case_inference_multiplier(reeds_path, inputs_case, region_timezones, trace, sw):
     """v3 weekday-only multiplier (default), or the EWSI4 week-aware conserving one when
-    Sw_DatacenterDemandOrigin=1 (input_processing/datacenter_ewsi4.py)."""
+    Sw_DatacenterDemandOrigin=1 (input_processing/datacenter_origin.py)."""
     if int(float(sw.get("Sw_DatacenterDemandOrigin", 0))) == 1:
-        import datacenter_ewsi4
-        multiplier, _ = datacenter_ewsi4.case_week_aware_multiplier(
+        import datacenter_origin
+        multiplier, _ = datacenter_origin.case_week_aware_multiplier(
             reeds_path, inputs_case, trace, _read_case_hour_maps(inputs_case))
         return multiplier
     return _make_inference_multiplier(inputs_case, region_timezones, trace)
@@ -1532,9 +1532,9 @@ def main(reeds_path, inputs_case):
     )
     if spatial_scope_raw != spatial_scope:
         raise ValueError("Sw_DatacenterSpatialFlexScope must be one of 0, 1, or 2.")
-    from input_processing import datacenter_ewsi
+    from input_processing import datacenter_service
 
-    ewsi = datacenter_ewsi.read_ewsi_switches(sw)
+    ewsi = datacenter_service.read_ewsi_switches(sw)
 
     datacenter_dir = os.path.join(reeds_path, "inputs", "datacenter")
 
@@ -1709,7 +1709,7 @@ def main(reeds_path, inputs_case):
         _, distance_km = _make_region_distance_lookup(
             reeds_path, inputs_case, hierarchy, region_col
         )
-    datacenter_ewsi.write_case_inputs(
+    datacenter_service.write_case_inputs(
         reeds_path=reeds_path,
         inputs_case=inputs_case,
         sw=sw,

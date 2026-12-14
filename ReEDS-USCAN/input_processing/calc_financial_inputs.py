@@ -12,8 +12,8 @@ import datetime
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import reeds
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ewsi4_can_incentives
-import ewsi4_v4_tables
+import can_incentives
+import correction_tables
 
 
 #%% ===========================================================================
@@ -485,10 +485,10 @@ def calc_financial_inputs(inputs_case, reeds_path=None):
     # Final data (EWSI4 V4): Canadian ITC for Canadian regions, from
     # inputs/capacity_exogenous/ewsi4_v4/incentives_can.csv
     if reeds_path is not None:
-        ewsi4_can_incentives.write_can_itc(reeds_path, inputs_case, tech_groups, df_ivt, modeled_years)
+        can_incentives.write_can_itc(reeds_path, inputs_case, tech_groups, df_ivt, modeled_years)
         # Final data (EWSI4 V4): GAMS-side tables (carbon price, build limits, data center limits,
         # cogeneration, RGGI), filtered to the regions and states of the case
-        ewsi4_v4_tables.copy_gams_tables(
+        correction_tables.copy_gams_tables(
             reeds_path, inputs_case, sw.get('GSw_CanWindBuildLimit', -1), sw.get('GSw_DCShareCap', -1))
 
     # CRF used in sequential case for calculating pvf_onm values (pvf)

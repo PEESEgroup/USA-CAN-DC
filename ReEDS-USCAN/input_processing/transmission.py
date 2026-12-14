@@ -10,7 +10,7 @@ import sys
 import datetime
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import reeds
-import ewsi4_trancap_overrides
+import can_trancap_overrides
 import data_corrections
 tic = datetime.datetime.now()
 
@@ -84,7 +84,7 @@ def get_trancap_init(valid_regions, networksource='NARIS2024', level='r'):
     ## Final data corrections (EWSI4 V3/V4): initial AC interface capacity (e.g. MMTP, NY_UP-NY_NYCLI),
     ## applied to the r and itlgrp files (both list lines in r regions); see correct_ac_lines
     if level in ['r', 'itlgrp']:
-        trancap_init_ac = ewsi4_trancap_overrides.correct_ac_lines(
+        trancap_init_ac = can_trancap_overrides.correct_ac_lines(
             trancap_init_ac,
             pd.read_csv(data_corrections.table_path(reeds_path, 'trancap_init_can_overrides.csv')),
             region_map, f'trancap_init_can_overrides.csv ({level})', network_year=trans_init_year)
@@ -92,9 +92,9 @@ def get_trancap_init(valid_regions, networksource='NARIS2024', level='r'):
     ## Final data corrections (EWSI4 V4): initial interface-group (transgrp) limits (Ontario-Michigan)
     if level == 'transgrp':
         _rows = data_corrections.keep_rows_in_case(
-            pd.read_csv(data_corrections.table_path(reeds_path, ewsi4_trancap_overrides.TRANSGRP_TABLE)),
-            ['transgrp', 'transgrpp'], valid_regions['transgrp'], ewsi4_trancap_overrides.TRANSGRP_TABLE)
-        trancap_init_ac = ewsi4_trancap_overrides.apply_transgrp_overrides(trancap_init_ac, _rows)
+            pd.read_csv(data_corrections.table_path(reeds_path, can_trancap_overrides.TRANSGRP_TABLE)),
+            ['transgrp', 'transgrpp'], valid_regions['transgrp'], can_trancap_overrides.TRANSGRP_TABLE)
+        trancap_init_ac = can_trancap_overrides.apply_transgrp_overrides(trancap_init_ac, _rows)
 
     # adjusting level for the ITLGRP constraints
     if level == 'itlgrp':
@@ -110,9 +110,9 @@ def get_trancap_init(valid_regions, networksource='NARIS2024', level='r'):
             ).rename(columns = {'r':'itlgrp','rr':'itlgrpp'})
 
         ## Final data corrections (EWSI4 V4): direction-specific limits for existing Canada-US DC lines
-        trancap_init_nonac = ewsi4_trancap_overrides.apply_nonac_overrides(
+        trancap_init_nonac = can_trancap_overrides.apply_nonac_overrides(
             trancap_init_nonac_undup,
-            pd.read_csv(data_corrections.table_path(reeds_path, ewsi4_trancap_overrides.NONAC_TABLE)),
+            pd.read_csv(data_corrections.table_path(reeds_path, can_trancap_overrides.NONAC_TABLE)),
             level, levell, region_map, nonac_ba_lines)
         ### SPECIAL CASE: p19 is islanded with NARIS transmission data, so connect it manually
         if (
@@ -441,16 +441,16 @@ trancap_fut['MW'] = pd.to_numeric(trancap_fut['MW'])
 
 ### Final data corrections (EWSI4 V3): re-terminate named Canadian cross-border projects (e.g. CHPE lands in
 ### New York City, not upstate New York); zones are translated to this case, rows not modeled are skipped
-trancap_fut = ewsi4_trancap_overrides.remap_future_projects(
+trancap_fut = can_trancap_overrides.remap_future_projects(
     trancap_fut, pd.read_csv(data_corrections.table_path(reeds_path, 'trancap_fut_can_remap.csv')),
     region_map, 'trancap_fut_can_remap.csv')
 
 ### Final data corrections (EWSI4 V4): committed cross-border projects that the future-transmission files lack
 ### (ND-SK, DOE PP-503); zones are translated to this case, rows not modeled are skipped
-_fut_add = ewsi4_trancap_overrides.place_future_additions(
-    pd.read_csv(data_corrections.table_path(reeds_path, ewsi4_trancap_overrides.FUT_ADD_TABLE)),
+_fut_add = can_trancap_overrides.place_future_additions(
+    pd.read_csv(data_corrections.table_path(reeds_path, can_trancap_overrides.FUT_ADD_TABLE)),
     region_map, pd.read_csv(os.path.join(inputs_case, 'transmission_capacity_init_AC_r.csv')))
-trancap_fut = ewsi4_trancap_overrides.apply_fut_additions(trancap_fut, _fut_add, valid_regions['r'])
+trancap_fut = can_trancap_overrides.apply_fut_additions(trancap_fut, _fut_add, valid_regions['r'])
 
 ### Drop prospective AC lines from years <= trans_init_year
 trancap_fut = trancap_fut.drop(

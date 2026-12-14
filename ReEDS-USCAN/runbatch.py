@@ -1066,8 +1066,8 @@ def setupEnvironment(
         if str(sw.get('Sw_RunApprovalGate', '0')).strip() in ('1', '1.0')
     ]
     if gated:
-        from reeds import ewsi_gate
-        ewsi_gate.enforce_launch_gate(
+        from reeds import launch_gate
+        launch_gate.enforce_launch_gate(
             reeds_path=reeds_path,
             cases_filename=cases_filename,
             case_names=gated,
@@ -1892,16 +1892,16 @@ def launch_gated_ewsi_case(
     (<= 4, <= the PI-approved ceiling) is held until the case's process tree
     exits, and only then is the GAMS approval stamp written.
     """
-    from reeds import ewsi_gate
-    limit = ewsi_gate.enforce_launch_gate(
+    from reeds import launch_gate
+    limit = launch_gate.enforce_launch_gate(
         reeds_path=reeds_path, cases_filename=cases_filename, case_names=[case],
         hpc=hpc, aws=bool(int(caseSwitches.get('AWS', 0))),
     )
-    leases = ewsi_gate.CaseLeaseManager(
-        os.path.join(reeds_path, ewsi_gate.LEASE_RELDIR), limit)
+    leases = launch_gate.CaseLeaseManager(
+        os.path.join(reeds_path, launch_gate.LEASE_RELDIR), limit)
     lease = leases.acquire(case)
     if lease is None:
-        raise ewsi_gate.RunNotAuthorized(
+        raise launch_gate.RunNotAuthorized(
             f'no free concurrency slot for {case}; active leases: {leases.active_leases()}')
     try:
         batch_case = f'{BatchName}_{case}'
@@ -1911,8 +1911,8 @@ def launch_gated_ewsi_case(
                 options, batch_case, reeds_path, casedir, caseSwitches, cases_filename,
                 hpc, startiter, niter, ccworkers, BatchName, case,
             )
-            ewsi_gate.write_approval_stamp(
-                os.path.join(casedir, 'inputs_case'), case, ewsi_gate.current_commit(reeds_path))
+            launch_gate.write_approval_stamp(
+                os.path.join(casedir, 'inputs_case'), case, launch_gate.current_commit(reeds_path))
             if LINUXORMAC:
                 os.chmod(os.path.join(casedir, 'call_' + batch_case + ext), 0o777)
                 returncode = subprocess.Popen(
@@ -1924,11 +1924,11 @@ def launch_gated_ewsi_case(
                     ['cmd', '/c', os.path.join(casedir, 'call_' + batch_case + ext)],
                     creationflags=subprocess.CREATE_NEW_CONSOLE).returncode
             if returncode:
-                raise ewsi_gate.CallScriptFailed(batch_case, returncode)
+                raise launch_gate.CallScriptFailed(batch_case, returncode)
         finally:
             # The stamp authorizes this process tree only: retire every copy (incl. the
             # aggregate_regions debug copy in inputs_case_original) on success, failure or error.
-            ewsi_gate.retire_approval_stamps(casedir, reeds_path=reeds_path)
+            launch_gate.retire_approval_stamps(casedir, reeds_path=reeds_path)
     finally:
         leases.release(lease)
 

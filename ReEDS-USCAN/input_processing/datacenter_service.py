@@ -797,8 +797,8 @@ def write_case_inputs(reeds_path, inputs_case, sw, ewsi, hierarchy, region_col,
         # EWSI4: socioeconomic inference origins (with the single PI-approved
         # 2022 CAN interactive legacy initialisation) and country training pools;
         # the v3 reference path above is kept only for k_ref / priority routes.
-        import datacenter_ewsi4
-        demand, train_pool = datacenter_ewsi4.write_origin_case_inputs(
+        import datacenter_origin
+        demand, train_pool = datacenter_origin.write_origin_case_inputs(
             reeds_path, inputs_case, ref, r_ba, regions, scenario, years)
     else:
         _write_empty_train_pool(inputs_case)

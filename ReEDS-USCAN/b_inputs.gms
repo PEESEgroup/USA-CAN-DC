@@ -185,7 +185,7 @@ abort$[(Sw_RunApprovalGate <> 0) and (Sw_RunApprovalGate <> 1)]
 abort$[(Sw_DatacenterInferCrossBorderAllowed or Sw_DatacenterInferSpatialFlexShare) and (Sw_DatacenterDemandMode = 0)]
     "Inference routing requires Sw_DatacenterDemandMode=1 (frozen origin demand)." ;
 * Hard launch guard: a gated EWSI case can only be compiled after
-* reeds/ewsi_gate.py has validated an explicit PI approval and written the
+* reeds/launch_gate.py has validated an explicit PI approval and written the
 * approval stamp into inputs_case. Direct GAMS calls cannot bypass it.
 $ifthen.ewsigate %Sw_RunApprovalGate% == 1
 $if not exist inputs_case%ds%ewsi_run_approved.txt $abort "EWSI case is RUN_NOT_AUTHORIZED: no validated PI approval stamp (inputs_case/ewsi_run_approved.txt)."
@@ -5380,7 +5380,7 @@ datacenter_spatial_route(r,rr)$[
 ] = no ;
 
 * --- EWSI: frozen origin service demand and sparse workload routes ---
-* Written by input_processing/datacenter_ewsi.py; empty (header only) when
+* Written by input_processing/datacenter_service.py; empty (header only) when
 * Sw_DatacenterDemandMode=0.
 set datacenter_service "data-center service classes" / train, infer_interactive, infer_batch / ;
 alias(country,country_exec) ;
@@ -5440,7 +5440,7 @@ abort$[sum{(r,rr)$datacenter_infer_route_svc("train",r,rr), 1 }]
     "Training routes are defined by datacenter_spatial_route, not datacenter_infer_route." ;
 * Remote interactive links exist only when the eligibility mask allows them
 * AND preprocessing found the link's computed network RTT within the SLA
-* budget (input_processing/datacenter_ewsi.py, inference_latency_model.csv).
+* budget (input_processing/datacenter_service.py, inference_latency_model.csv).
 * The committed mask allows none, so interactive inference stays self-routed
 * unless the PI approves an RTT budget (readiness report OD-12).
 set datacenter_infer_link(r,rr) "eligible directed remote batch-inference routes" ;

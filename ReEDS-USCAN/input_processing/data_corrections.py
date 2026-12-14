@@ -11,7 +11,7 @@ The region-keyed tables use the region names of inputs/hierarchy_usacan_aggreg.c
 relates them through BAs (and counties) to the regions of any case: other hierarchy files, BA, county or mixed
 resolution. Rows whose regions are not modeled at all (e.g. Canadian rows in a USA-only case) are skipped with a
 message. A transmission correction acts on the network lines that cross the boundary between its two zones, shared
-in proportion to their capacity (ewsi4_trancap_overrides). A per-region value is broadcast to the parts of a split
+in proportion to their capacity (can_trancap_overrides). A per-region value is broadcast to the parts of a split
 zone; a region that merges zones with different values gets their capacity-weighted mean.
 
 All siting and offshore variants of the source files carry the corrections (script/ewsi/bake_v4_into_variants.py),

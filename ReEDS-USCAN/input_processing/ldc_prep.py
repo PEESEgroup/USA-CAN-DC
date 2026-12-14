@@ -28,7 +28,7 @@ import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import reeds
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ewsi4_v4_tables
+import correction_tables
 
 
 #%% ===========================================================================
@@ -416,7 +416,7 @@ def main(reeds_path, inputs_case):
 
     # Final data correction (EWSI4 V4): scale load growth by state/province (e.g. Quebec to the
     # Hydro-Quebec path) from inputs/capacity_exogenous/ewsi4_v4/load_growth_scale.csv
-    load_profiles = ewsi4_v4_tables.scale_load_growth(load_profiles, reeds_path, hierarchy)
+    load_profiles = correction_tables.scale_load_growth(load_profiles, reeds_path, hierarchy)
 
     # Adjusting load profiles by distribution loss factor
     load_profiles /= (1 - distloss)
