@@ -18,11 +18,8 @@ This folder holds the code of NREL's ReEDS 2.0 model, extended in this study wit
 
 It contains:
 - the GAMS model (`*.gms`);
-- the Python input processing and reporting (`runbatch.py`, `input_processing/`, `reeds/`, `ReEDS_Augur/`, `postprocessing/`, `hourlize/`, `preprocessing/`);
-- the Julia resource-adequacy code (`reeds2pras/`);
-- the tests (`tests/`).
-
-`script/` holds the scripts that prepared the Canadian and data-centre inputs. `script/ewsi/` holds the scripts that wrote the V4 input-data corrections and ran the employment step for each case.
+- the Python input processing and reporting (`runbatch.py`, `input_processing/`, `reeds/`, `ReEDS_Augur/`, `postprocessing/`, `hourlize/reeds_to_rev.py`);
+- the Julia resource-adequacy code (`reeds2pras/`).
 
 Run definitions are included because the model cannot run without them:
 - `cases_usacan_ewsi4_v4.csv`: cases C0–C6;
@@ -47,7 +44,7 @@ The upstream model documentation is in `README.md`, and its licence is in `LICEN
 - `AIDC_employment/`: data-centre construction and operation;
 - `JEDI_postprocess/`: power-sector jobs from NREL's JEDI workbooks;
   - `jedi_us/`: the US workbooks;
-  - `jedi_canada/`: the Canadian versions built by `JEDI_postprocess/Canada_data*/`, including one onshore-wind workbook per province.
+  - `jedi_canada/`: the Canadian versions, including one onshore-wind workbook per province.
 
 The JEDI workbooks run through Excel automation, so this step needs Windows with Microsoft Excel. For one case:
 
