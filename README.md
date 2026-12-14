@@ -1,4 +1,4 @@
-# Code for "AI data-centre relocation yields more clean electricity from less capacity"
+# AI data-centre relocation yields more clean electricity from less capacity
 
 This folder holds the source code used for the paper, without input or output data:
 
