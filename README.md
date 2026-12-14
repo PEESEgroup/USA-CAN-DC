@@ -8,6 +8,16 @@ This folder holds the source code used for the paper, without input or output da
 | `employment/` | Employment post-processing: data-centre (AIDC) employment model, the JEDI workflow and the 29 JEDI workbooks (`.xlsm`) used |
 | `cerf_data_centers/` | CERF-DC: GIS siting of data-centre locations in the United States and Canada |
 
+## Original models
+
+This code extends three open models:
+
+| Model | Developer | Source |
+|---|---|---|
+| ReEDS 2.0 (Regional Energy Deployment System) | National Laboratory of the Rockies (formerly NREL) | https://github.com/NatLabRockies/ReEDS-2.0 |
+| JEDI (Jobs and Economic Development Impact) models | National Laboratory of the Rockies (formerly NREL) | https://www.nlr.gov/analysis/jedi (Excel workbooks; no code repository) |
+| CERF (Capacity Expansion Regional Feasibility) | Pacific Northwest National Laboratory (IMMM-SFA) | https://github.com/IMMM-SFA/cerf |
+
 ## ReEDS-USCAN
 
 This folder holds the code of NREL's ReEDS 2.0 model, extended in this study with:
