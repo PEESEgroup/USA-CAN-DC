@@ -1,7 +1,7 @@
 """
 Fail-closed launch gate and shared concurrency lease for the EWSI C0-C8 study.
 
-DEFAULT STATE: RUN_NOT_AUTHORIZED. A gated case (Sw_EWSIRunGate=1) may only be
+DEFAULT STATE: RUN_NOT_AUTHORIZED. A gated case (Sw_RunApprovalGate=1) may only be
 launched when ``current_work_package/ewsi_run_approval.json`` holds an explicit
 PI approval that names the case, the exact commit SHA and the case-manifest
 hash, a concurrency ceiling of 1-4 and the execution host, AND that approval

@@ -110,7 +110,7 @@ def read_ewsi_switches(sw):
         "transmission_border_expansion": _int_switch(
             sw, "Sw_CrossBorderTransmissionExpansion", 1, {0, 1}
         ),
-        "run_gate": _int_switch(sw, "Sw_EWSIRunGate", 0, {0, 1}),
+        "run_gate": _int_switch(sw, "Sw_RunApprovalGate", 0, {0, 1}),
         "eligibility": str(sw.get("Sw_DatacenterInferRoutingEligibility", "default")),
     }
     out["infer_cap_basis"] = _int_switch(sw, "Sw_DatacenterInferCapBasis", 0, {0, 1})

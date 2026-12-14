@@ -1063,7 +1063,7 @@ def setupEnvironment(
             [c for c in casenames
              if (c in single.split(',') if single else int(df_cases.loc['ignore', c]) != 1)],
             caseSwitches)
-        if str(sw.get('Sw_EWSIRunGate', '0')).strip() in ('1', '1.0')
+        if str(sw.get('Sw_RunApprovalGate', '0')).strip() in ('1', '1.0')
     ]
     if gated:
         from reeds import ewsi_gate
@@ -1945,7 +1945,7 @@ def launch_single_case_run(
     batch_case = f'{BatchName}_{case}'
     casedir = os.path.join(reeds_path,'runs',batch_case)
 
-    if str(caseSwitches.get('Sw_EWSIRunGate', '0')).strip() in ('1', '1.0'):
+    if str(caseSwitches.get('Sw_RunApprovalGate', '0')).strip() in ('1', '1.0'):
         launch_gated_ewsi_case(
             options, caseSwitches, niter, reeds_path, ccworkers, startiter,
             BatchName, case, cases_filename, hpc=hpc, debugnode=debugnode,

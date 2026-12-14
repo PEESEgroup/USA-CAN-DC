@@ -489,7 +489,7 @@ def calc_financial_inputs(inputs_case, reeds_path=None):
         # Final data (EWSI4 V4): GAMS-side tables (carbon price, build limits, data center limits,
         # cogeneration, RGGI), filtered to the regions and states of the case
         ewsi4_v4_tables.copy_gams_tables(
-            reeds_path, inputs_case, sw.get('GSw_V4CanWindBuildLimit', -1), sw.get('GSw_V4DCShareCap', -1))
+            reeds_path, inputs_case, sw.get('GSw_CanWindBuildLimit', -1), sw.get('GSw_DCShareCap', -1))
 
     # CRF used in sequential case for calculating pvf_onm values (pvf)
     crf_df = financials_sys[financials_sys['t']==financials_sys['modeled_year']].copy()

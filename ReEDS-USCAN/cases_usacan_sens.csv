@@ -58,6 +58,6 @@ Sw_DatacenterMinUtilBasis,Reference utilisation used by Sw_DatacenterMinUtilShar
 Sw_DatacenterSitingBackstopMode,Data-center siting backstop: 0=legacy uncapped dc61 bin; 1=finite 60-bin supply only (preflight stops on shortfall),0; 1,0,1,1,1,1,1,1,1,1,1,1,1,1,1
 Sw_CrossBorderTransmissionExpansion,Allow new endogenous US-Canada transmission capacity: 0=E0 (existing and committed border capacity only); 1=E1 (legacy behavior),0; 1,1,1,1,1,1,0,0,0,1,1,1,1,0,1
 Sw_DatacenterInferCrossBorderAllowed,Allow eligible (batch) inference work to execute in the other country; requires Sw_DatacenterDemandMode=1 (0=no; 1=yes),0; 1,0,1,1,1,1,0,0,0,1,1,1,1,1,1
-GSw_V4CanWindBuildLimit,Limit on endogenous onshore wind built in Canada (MW per year): -1 = table value (2000); 0 = no limit; > 0 = MW per year,float,-1,,,4000,4000,4000,,,,,,,,
-GSw_V4DCShareCap,Data center share cap (data center load at most this share of local non-DC load): -1 = table value (0.333); > 0 = that share,float,-1,,,,,,,,,,0.5,0.5,,
+GSw_CanWindBuildLimit,Limit on endogenous onshore wind built in Canada (MW per year): -1 = table value (2000); 0 = no limit; > 0 = MW per year,float,-1,,,4000,4000,4000,,,,,,,,
+GSw_DCShareCap,Data center share cap (data center load at most this share of local non-DC load): -1 = table value (0.333); > 0 = that share,float,-1,,,,,,,,,,0.5,0.5,,
 GSw_PRMPeakWeatherYears,Weather year(s) behind the planning reserve seasonal peak (peak_ccseason.csv): default = GSw_HourlyWeatherYears; median = median weather year of each GSw_PRM_hierarchy_level region and season,default; median,default,,,,,,,,,,,,median,median

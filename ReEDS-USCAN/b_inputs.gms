@@ -119,7 +119,7 @@ scalars
        Sw_DatacenterInferMovePenalty "Inference workload routing penalty in 2004$/MWh-work-km" / %Sw_DatacenterInferMovePenalty% /
        Sw_DatacenterSitingBackstopMode "0=legacy uncapped dc61 siting backstop; 1=finite supply curve only" / %Sw_DatacenterSitingBackstopMode% /
        Sw_CrossBorderTransmissionExpansion "Allow new endogenous US-Canada transmission capacity (0=E0; 1=E1)" / %Sw_CrossBorderTransmissionExpansion% /
-       Sw_EWSIRunGate "1=case belongs to the gated EWSI C0-C8 study and needs an approved launch" / %Sw_EWSIRunGate% /
+       Sw_RunApprovalGate "1=case needs an approved launch; 0=off" / %Sw_RunApprovalGate% /
        Sw_DatacenterInferCapBasis "Cross-border inference cap basis: 0=each origin timeslice; 1=each origin year" / %Sw_DatacenterInferCapBasis% /
        Sw_DatacenterInferRouteCostPerMWh "Distance-independent inference routing cost in 2004$/MWh-work (data transfer)" / %Sw_DatacenterInferRouteCostPerMWh% /
        Sw_DatacenterMinUtilShare "Minimum annual active utilisation of installed IT capacity as a share of the reference utilisation (0=off)" / %Sw_DatacenterMinUtilShare% / ;
@@ -180,14 +180,14 @@ abort$[(Sw_DatacenterSitingBackstopMode <> 0) and (Sw_DatacenterSitingBackstopMo
     "Sw_DatacenterSitingBackstopMode must be 0 or 1." ;
 abort$[(Sw_CrossBorderTransmissionExpansion <> 0) and (Sw_CrossBorderTransmissionExpansion <> 1)]
     "Sw_CrossBorderTransmissionExpansion must be 0 or 1." ;
-abort$[(Sw_EWSIRunGate <> 0) and (Sw_EWSIRunGate <> 1)]
-    "Sw_EWSIRunGate must be 0 or 1." ;
+abort$[(Sw_RunApprovalGate <> 0) and (Sw_RunApprovalGate <> 1)]
+    "Sw_RunApprovalGate must be 0 or 1." ;
 abort$[(Sw_DatacenterInferCrossBorderAllowed or Sw_DatacenterInferSpatialFlexShare) and (Sw_DatacenterDemandMode = 0)]
     "Inference routing requires Sw_DatacenterDemandMode=1 (frozen origin demand)." ;
 * Hard launch guard: a gated EWSI case can only be compiled after
 * reeds/ewsi_gate.py has validated an explicit PI approval and written the
 * approval stamp into inputs_case. Direct GAMS calls cannot bypass it.
-$ifthen.ewsigate %Sw_EWSIRunGate% == 1
+$ifthen.ewsigate %Sw_RunApprovalGate% == 1
 $if not exist inputs_case%ds%ewsi_run_approved.txt $abort "EWSI case is RUN_NOT_AUTHORIZED: no validated PI approval stamp (inputs_case/ewsi_run_approved.txt)."
 $endif.ewsigate
 

@@ -4,10 +4,10 @@
   (v4_co2_price_can, v4_rggi_add_states) outside the case are dropped, since GAMS domain-checks them;
   v4_mingen_chp is translated to the case regions (data_corrections.RegionMap). GAMS reads each one only if it exists
   (v4_co2_price_can.csv, v4_mingen_chp.csv, v4_build_limits.csv, v4_datacenter_limits.csv).
-  GSw_V4CanWindBuildLimit (V4 sensitivities, 2026-11-21) overrides the can_wind row of v4_build_limits.csv:
+  GSw_CanWindBuildLimit (V4 sensitivities, 2026-11-21) overrides the can_wind row of v4_build_limits.csv:
   -1 = keep the table value (2000 MW/yr in ewsi4_v4); 0 = no limit (row dropped, eq_v4_can_wind_build is then not
   generated); > 0 = limit in MW per year.
-  GSw_V4DCShareCap (V4 sensitivities, 2026-11-28) overrides the share row of v4_datacenter_limits.csv (data center
+  GSw_DCShareCap (V4 sensitivities, 2026-11-28) overrides the share row of v4_datacenter_limits.csv (data center
   load at most share x local non-DC load, eq_v4_datacenter_share): -1 = keep the table value (0.333 in ewsi4_v4);
   > 0 = that share. The row keeps its position; every other row and every other table is copied unchanged.
 - scale_load_growth: ewsi4_v4/load_growth_scale.csv (st, year, multiplier) scales the hourly busbar load of
@@ -62,17 +62,17 @@ def filter_to_case(path, valid, name):
 
 
 def can_wind_limit(value):
-    """Parsed GSw_V4CanWindBuildLimit: None = keep the table, 0.0 = no limit, > 0 = MW per year."""
+    """Parsed GSw_CanWindBuildLimit: None = keep the table, 0.0 = no limit, > 0 = MW per year."""
     v = float(-1 if value in (None, '') else value)
     if v == -1:
         return None
     if v < 0:
-        raise ValueError(f'GSw_V4CanWindBuildLimit must be -1 (table), 0 (no limit) or > 0 MW/yr, not {value}')
+        raise ValueError(f'GSw_CanWindBuildLimit must be -1 (table), 0 (no limit) or > 0 MW/yr, not {value}')
     return v
 
 
 def override_can_wind(path, value):
-    """Apply GSw_V4CanWindBuildLimit to a copied v4_build_limits.csv (comment header, then key,value rows)."""
+    """Apply GSw_CanWindBuildLimit to a copied v4_build_limits.csv (comment header, then key,value rows)."""
     limit = can_wind_limit(value)
     if limit is None:
         return
@@ -89,17 +89,17 @@ def override_can_wind(path, value):
 
 
 def dc_share_cap(value):
-    """Parsed GSw_V4DCShareCap: None = keep the table, > 0 = share of local non-DC load."""
+    """Parsed GSw_DCShareCap: None = keep the table, > 0 = share of local non-DC load."""
     v = float(-1 if value in (None, '') else value)
     if v == -1:
         return None
     if not v > 0:
-        raise ValueError(f'GSw_V4DCShareCap must be -1 (table) or > 0, not {value}')
+        raise ValueError(f'GSw_DCShareCap must be -1 (table) or > 0, not {value}')
     return v
 
 
 def override_dc_share(path, value):
-    """Apply GSw_V4DCShareCap to a copied v4_datacenter_limits.csv (comment header, then key,value rows): the share
+    """Apply GSw_DCShareCap to a copied v4_datacenter_limits.csv (comment header, then key,value rows): the share
     row is rewritten in place; nothing is written for -1."""
     share = dc_share_cap(value)
     if share is None:
@@ -116,8 +116,8 @@ def override_dc_share(path, value):
 
 def copy_gams_tables(reeds_path, inputs_case, can_wind_build_limit=None, datacenter_share_cap=None):
     """Return the list of copied file names.
-    can_wind_build_limit: value of GSw_V4CanWindBuildLimit (None or -1 = keep the table).
-    datacenter_share_cap: value of GSw_V4DCShareCap (None or -1 = keep the table)."""
+    can_wind_build_limit: value of GSw_CanWindBuildLimit (None or -1 = keep the table).
+    datacenter_share_cap: value of GSw_DCShareCap (None or -1 = keep the table)."""
     folder = os.path.join(data_corrections.folder(reeds_path), 'gams_tables')
     if not os.path.isdir(folder):
         raise FileNotFoundError(f'{folder} is missing')
@@ -134,11 +134,11 @@ def copy_gams_tables(reeds_path, inputs_case, can_wind_build_limit=None, datacen
     if 'v4_build_limits.csv' in copied:
         override_can_wind(os.path.join(inputs_case, 'v4_build_limits.csv'), can_wind_build_limit)
     elif can_wind_limit(can_wind_build_limit) is not None:
-        raise ValueError('GSw_V4CanWindBuildLimit is set but there is no v4_build_limits.csv to override')
+        raise ValueError('GSw_CanWindBuildLimit is set but there is no v4_build_limits.csv to override')
     if 'v4_datacenter_limits.csv' in copied:
         override_dc_share(os.path.join(inputs_case, 'v4_datacenter_limits.csv'), datacenter_share_cap)
     elif dc_share_cap(datacenter_share_cap) is not None:
-        raise ValueError('GSw_V4DCShareCap is set but there is no v4_datacenter_limits.csv to override')
+        raise ValueError('GSw_DCShareCap is set but there is no v4_datacenter_limits.csv to override')
     return copied
 
 
