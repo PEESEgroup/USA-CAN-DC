@@ -1,0 +1,56 @@
+# Concordance used by build_canada_aidc_spend_inputs.py.  Prefix order is significant:
+# specific manufacturing subsectors precede the residual 31-33 manufacturing group.
+product_prefix_to_jedi:
+  MPG332: fabricated_metals
+  MPG333: machinery
+  MPG335: electrical_equipment
+  MPG111: agriculture
+  MPG112: agriculture
+  MPG113: agriculture
+  MPG114: agriculture
+  MPG115: agriculture
+  MPG211: mining
+  MPG212: mining
+  MPG213: mining
+  ENE211: mining
+  ENE212: mining
+  MPS23: construction
+  MPS41: wholesale_trade
+  MPS44: retail_trade
+  MPS45: retail_trade
+  ENE221: tcpu
+  MPS48: tcpu
+  MPS49: tcpu
+  MPS51: tcpu
+  MPS52: fire
+  MPS53: fire
+  MPS55: fire
+  MPS54: professional_services
+  MPS56: misc_services
+  MPS61: misc_services
+  MPS62: government
+  MPS71: misc_services
+  MPS72: misc_services
+  MPS81: misc_services
+  MPS91: government
+  MPG31: manufacturing
+  MPG32: manufacturing
+  MPG33: manufacturing
+
+construction_assets:
+  computers:
+    statcan_products: [MPG334100]
+    jedi_industry: manufacturing
+  telecommunications:
+    statcan_products: [MPG334201, MPG334209]
+    jedi_industry: manufacturing
+  other_machinery:
+    statcan_products: [MPG333909]
+    jedi_industry: machinery
+  transportation_equipment:
+    statcan_products: [MPG336111]
+    jedi_industry: manufacturing
+
+margin_industries:
+  Trade margins: wholesale_trade
+  Transportation, gas and storage margins: tcpu

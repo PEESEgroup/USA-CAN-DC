@@ -1,0 +1,10 @@
+Windows Instructions
+
+1) Double-click "orbit-runtime-v0.9.0-x64.exe" and wait for completion
+2) You may now use "jedi-osw-model-beta2020.xlsm"
+
+
+Mac Instructions
+
+1) Double-click "Install JEDI-ORBIT.app" and wait for completion; the installer should close automatically
+2) You may now use "jedi-osw-model-2021.xlsm"
