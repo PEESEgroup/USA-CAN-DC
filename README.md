@@ -15,7 +15,7 @@ This code extends three open models:
 | Model | Developer | Source |
 |---|---|---|
 | ReEDS 2.0 (Regional Energy Deployment System) | National Laboratory of the Rockies (formerly NREL) | https://github.com/NatLabRockies/ReEDS-2.0 |
-| JEDI (Jobs and Economic Development Impact) models | National Laboratory of the Rockies (formerly NREL) | https://www.nlr.gov/analysis/jedi (Excel workbooks; no code repository) |
+| JEDI (Jobs and Economic Development Impact) models | National Laboratory of the Rockies (formerly NREL) | https://www.nlr.gov/analysis/jedi |
 | CERF (Capacity Expansion Regional Feasibility) | Pacific Northwest National Laboratory (IMMM-SFA) | https://github.com/IMMM-SFA/cerf |
 
 ## ReEDS-USCAN
@@ -78,3 +78,5 @@ python -m cerf_data_centers.run_siting <config.yml> -o <output> --workers 4
 ```
 
 The YAML configuration and the GIS rasters it reads are input data and are not included.
+
+The original CERF licence (BSD 2-Clause, Battelle Memorial Institute) is in `cerf_data_centers/LICENSE`.
