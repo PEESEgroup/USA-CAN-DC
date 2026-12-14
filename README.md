@@ -71,20 +71,3 @@ python -m cerf_data_centers.run_siting <config.yml> -o <output> --workers 4
 ```
 
 The YAML configuration and the GIS rasters it reads are input data and are not included.
-
-## Not included
-
-- Model input data (`inputs/`), model outputs (`runs/`), employment results, and the CERF-DC configurations and rasters.
-- Large or third-party data: source tables, BEA matrices, downloaded archives.
-- Scripts and tests from earlier input-data versions (V1–V3) and from run scheduling.
-- The earlier LoCaTED notebooks, which are no longer used by the workflow.
-
-## Changes from the working repository
-
-The files are copied unchanged from the working repositories, with these exceptions:
-- **`preprocessing/co2cap_trajectory.py`:** a hard-coded EIA API key is replaced by the environment variable `EIA_API_KEY`.
-- **`script/ewsi/ewsi4_v4_employment.py`:**
-  - the Python interpreter paths now come from `REEDS2_PYTHON` and `EMPLOYMENT_PYTHON`;
-  - each defaults to the current interpreter.
-
-The folder is rebuilt from the working repository with `nature_sustainability/v22_submission_ready/scripts/build_github_upload.py`. `cerf_data_centers/` is copied unchanged from the separate `USA-CAN-DC` checkout.
