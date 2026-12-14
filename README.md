@@ -23,8 +23,7 @@ This code extends three open models:
 This folder holds the code of NREL's ReEDS 2.0 model, extended in this study with:
 - Canadian provinces;
 - data-centre load and its siting (fixed, domestic and joint United States–Canada siting);
-- cross-border routing of batch AI inference;
-- the corrected EWSI4 V4 input data, applied in `input_processing/data_corrections.py`.
+- cross-border routing of batch AI inference.
 
 It contains:
 - the GAMS model (`*.gms`);
@@ -78,5 +77,3 @@ python -m cerf_data_centers.run_siting <config.yml> -o <output> --workers 4
 ```
 
 The YAML configuration and the GIS rasters it reads are input data and are not included.
-
-The original CERF licence (BSD 2-Clause, Battelle Memorial Institute) is in `cerf_data_centers/LICENSE`.
