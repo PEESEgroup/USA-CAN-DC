@@ -31,8 +31,8 @@ It contains:
 - the Julia resource-adequacy code (`reeds2pras/`).
 
 Run definitions are included because the model cannot run without them:
-- `cases_usacan_ewsi4_v4.csv`: cases C0–C6;
-- `cases_usacan_ewsi4_v4_sens.csv`: the sensitivity (V4S) cases;
+- `cases_usacan.csv`: cases C0–C6;
+- `cases_usacan_sens.csv`: the sensitivity cases;
 - `cases.csv`: default switch values, equal to case C0;
 - `e_report_params.csv` and `runfiles.csv`: the model's report and file tables;
 - `ReEDS_Augur/augur_switches.csv`.
@@ -42,7 +42,7 @@ The `inputs/` folder is not included. It holds the input data: hourly profiles, 
 Requirements: a GAMS licence with CPLEX, Julia and the conda environment in `environment.yml`. With the inputs in place, a case is run as:
 
 ```bash
-python runbatch.py -b E4V4 -c usacan_ewsi4_v4
+python runbatch.py -b USCAN -c usacan
 ```
 
 The upstream model documentation is in `README.md`, and its licence is in `LICENSE` (BSD 3-Clause, Alliance for Sustainable Energy).
