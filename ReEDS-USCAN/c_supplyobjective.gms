@@ -254,7 +254,7 @@ eq_Objfn_op(t)$tmodel(t)..
                     + Sw_DatacenterInferMovePenalty * datacenter_infer_move_distance(r,rr))
                    * hours(h) * DATACENTER_INFER_ROUTE(r,rr,h,t) }
 
-* --- Phase 3 day-ahead inference routes: annualized by day occurrence w_s
+* --- Day-ahead inference routes: annualized by day occurrence w_s
 * (datacenter_train_day_weight), NOT by hours(h); dispatch electricity keeps
 * the ReEDS hourly weights. Training spatial cost is zero when training is local
 * because no training spatial route exists.
@@ -407,13 +407,13 @@ eq_Objfn_op(t)$tmodel(t)..
               - sum{(p,i,v,r,h)$[dac(i)$valcap(i,v,r,t)$i_p(i,p)$h_rep(h)],
                               (crf(t) / crf_co2_incentive(t)) * co2_captured_incentive(i,v,r,t) * hours(h) * PRODUCE(p,i,v,r,h,t)}
 
-* --- EWSI4 V4: RGGI allowance purchases at the minimum reserve price and the CCR trigger prices ---
-              + (v4_rggi(t,"floor") * V4_RGGI_ALLOW(t)
-                 + v4_rggi(t,"ccr1_price") * V4_RGGI_CCR1(t)
-                 + v4_rggi(t,"ccr2_price") * V4_RGGI_CCR2(t))$v4_rggi(t,"cap")
+* --- RGGI allowance purchases at the minimum reserve price and the CCR trigger prices ---
+              + (ext_rggi(t,"floor") * EXT_RGGI_ALLOW(t)
+                 + ext_rggi(t,"ccr1_price") * EXT_RGGI_CCR1(t)
+                 + ext_rggi(t,"ccr2_price") * EXT_RGGI_CCR2(t))$ext_rggi(t,"cap")
 
 * --- PTC value for electric power generation ---
-* EWSI4 V4: r_us_credit(r) excludes non-US regions when tax credits are by country (otherwise all regions)
+* r_us_credit(r) excludes non-US regions when tax credits are by country (otherwise all regions)
               - sum{(i,v,r,h)$[valgen(i,v,r,t)$ptc_value_scaled(i,v,t)$r_us_credit(r)],
                     hours(h) * ptc_value_scaled(i,v,t) * tc_phaseout_mult(i,v,t) * 
                     (GEN(i,v,r,h,t) - (STORAGE_IN_GRID(i,v,r,h,t) * storage_eff_pvb_g(i,t))$[pvb(i)$Sw_PVB])

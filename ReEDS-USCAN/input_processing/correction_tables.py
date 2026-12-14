@@ -1,16 +1,16 @@
-"""Final data (EWSI4 V4) helpers for the tables in inputs/capacity_exogenous/ewsi4_v4/ (always applied).
+"""Helpers for the correction tables in inputs/capacity_exogenous/corrections/ (always applied).
 
-- copy_gams_tables: copy every file in ewsi4_v4/gams_tables/ into inputs_case. Rows of state-indexed tables
-  (v4_co2_price_can, v4_rggi_add_states) outside the case are dropped, since GAMS domain-checks them;
-  v4_mingen_chp is translated to the case regions (data_corrections.RegionMap). GAMS reads each one only if it exists
-  (v4_co2_price_can.csv, v4_mingen_chp.csv, v4_build_limits.csv, v4_datacenter_limits.csv).
-  GSw_CanWindBuildLimit (V4 sensitivities, 2026-11-21) overrides the can_wind row of v4_build_limits.csv:
-  -1 = keep the table value (2000 MW/yr in ewsi4_v4); 0 = no limit (row dropped, eq_v4_can_wind_build is then not
+- copy_gams_tables: copy every file in corrections/gams_tables/ into inputs_case. Rows of state-indexed tables
+  (ext_co2_price_can, ext_rggi_add_states) outside the case are dropped, since GAMS domain-checks them;
+  ext_mingen_chp is translated to the case regions (data_corrections.RegionMap). GAMS reads each one only if it exists
+  (ext_co2_price_can.csv, ext_mingen_chp.csv, ext_build_limits.csv, ext_datacenter_limits.csv).
+  GSw_CanWindBuildLimit overrides the can_wind row of ext_build_limits.csv:
+  -1 = keep the table value (2000 MW/yr); 0 = no limit (row dropped, eq_ext_can_wind_build is then not
   generated); > 0 = limit in MW per year.
-  GSw_DCShareCap (V4 sensitivities, 2026-11-28) overrides the share row of v4_datacenter_limits.csv (data center
-  load at most share x local non-DC load, eq_v4_datacenter_share): -1 = keep the table value (0.333 in ewsi4_v4);
+  GSw_DCShareCap overrides the share row of ext_datacenter_limits.csv (data center
+  load at most share x local non-DC load, eq_ext_datacenter_share): -1 = keep the table value (0.333);
   > 0 = that share. The row keeps its position; every other row and every other table is copied unchanged.
-- scale_load_growth: ewsi4_v4/load_growth_scale.csv (st, year, multiplier) scales the hourly busbar load of
+- scale_load_growth: corrections/load_growth_scale.csv (st, year, multiplier) scales the hourly busbar load of
   every region in that state/province; years after the last listed year keep the last multiplier, years before
   the first are unchanged. States/provinces that are not in the case are skipped.
 """
@@ -26,13 +26,13 @@ except ImportError:  # imported as input_processing.<module> (e.g. by runbatch.p
     from input_processing import data_corrections
 
 #: GAMS tables indexed by state/province: file name -> (hierarchy column of the first field)
-REGION_TABLES = {'v4_co2_price_can.csv': 'st', 'v4_rggi_add_states.csv': 'st'}
+REGION_TABLES = {'ext_co2_price_can.csv': 'st', 'ext_rggi_add_states.csv': 'st'}
 #: GAMS table indexed by correction-table region (translated to the case regions with data_corrections.RegionMap)
-MINGEN_TABLE = 'v4_mingen_chp.csv'
+MINGEN_TABLE = 'ext_mingen_chp.csv'
 
 
 def translate_mingen(path, reeds_path, inputs_case):
-    """Translate v4_mingen_chp.csv (*r, fraction) to the case regions; remove it if no row is modeled."""
+    """Translate ext_mingen_chp.csv (*r, fraction) to the case regions; remove it if no row is modeled."""
     df = pd.read_csv(path).rename(columns={'*r': 'r'})
     out = data_corrections.RegionMap(reeds_path, inputs_case).translate_values(df, 'r', 'fraction', MINGEN_TABLE)
     if out.empty:
@@ -72,7 +72,7 @@ def can_wind_limit(value):
 
 
 def override_can_wind(path, value):
-    """Apply GSw_CanWindBuildLimit to a copied v4_build_limits.csv (comment header, then key,value rows)."""
+    """Apply GSw_CanWindBuildLimit to a copied ext_build_limits.csv (comment header, then key,value rows)."""
     limit = can_wind_limit(value)
     if limit is None:
         return
@@ -99,7 +99,7 @@ def dc_share_cap(value):
 
 
 def override_dc_share(path, value):
-    """Apply GSw_DCShareCap to a copied v4_datacenter_limits.csv (comment header, then key,value rows): the share
+    """Apply GSw_DCShareCap to a copied ext_datacenter_limits.csv (comment header, then key,value rows): the share
     row is rewritten in place; nothing is written for -1."""
     share = dc_share_cap(value)
     if share is None:
@@ -131,14 +131,14 @@ def copy_gams_tables(reeds_path, inputs_case, can_wind_build_limit=None, datacen
             filter_to_case(os.path.join(inputs_case, fname), set(hierarchy[REGION_TABLES[fname]]), fname)
         if (fname == MINGEN_TABLE) and os.path.isfile(os.path.join(inputs_case, 'hierarchy_with_res.csv')):
             translate_mingen(os.path.join(inputs_case, fname), reeds_path, inputs_case)
-    if 'v4_build_limits.csv' in copied:
-        override_can_wind(os.path.join(inputs_case, 'v4_build_limits.csv'), can_wind_build_limit)
+    if 'ext_build_limits.csv' in copied:
+        override_can_wind(os.path.join(inputs_case, 'ext_build_limits.csv'), can_wind_build_limit)
     elif can_wind_limit(can_wind_build_limit) is not None:
-        raise ValueError('GSw_CanWindBuildLimit is set but there is no v4_build_limits.csv to override')
-    if 'v4_datacenter_limits.csv' in copied:
-        override_dc_share(os.path.join(inputs_case, 'v4_datacenter_limits.csv'), datacenter_share_cap)
+        raise ValueError('GSw_CanWindBuildLimit is set but there is no ext_build_limits.csv to override')
+    if 'ext_datacenter_limits.csv' in copied:
+        override_dc_share(os.path.join(inputs_case, 'ext_datacenter_limits.csv'), datacenter_share_cap)
     elif dc_share_cap(datacenter_share_cap) is not None:
-        raise ValueError('GSw_DCShareCap is set but there is no v4_datacenter_limits.csv to override')
+        raise ValueError('GSw_DCShareCap is set but there is no ext_datacenter_limits.csv to override')
     return copied
 
 

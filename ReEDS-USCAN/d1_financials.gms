@@ -33,7 +33,7 @@ cost_cap_fin_mult_noITC(i,r,t) = ccmult(i,t) / (1.0 - tax_rate(t))
 
 cost_cap_fin_mult_no_credits(i,r,t) = ccmult(i,t) * (1 + reg_cap_cost_diff(i,r)) ;
 
-* EWSI4 V4: with tax credits by country, regions outside the USA use the Canadian ITC instead of the US ITC.
+* With tax credits by country, regions outside the USA use the Canadian ITC instead of the US ITC.
 * The Canadian credit is refundable (no monetization penalty, already in itc_frac_monetized_can), carries no
 * energy-community bonus or US phase-out, and reduces the depreciable base by the full credit (not half).
 if(Sw_IncentivesByCountry,

@@ -1,8 +1,8 @@
-"""EWSI4 demand-origin decoupling: input builders (new module; v3 code paths are not modified).
+"""Data-center demand origins: input builders for Sw_DatacenterDemandOrigin=1.
 
-Stage E1 content (no GAMS dependence):
+Contents (no GAMS dependence):
   * week-aware origin-local inference request profile with explicit annual renormalisation
-    (replaces the v3 weekday-only mapping, whose hour-weighted annual mean is 1.159403, for EWSI4 only);
+    (replaces the legacy weekday-only mapping, whose hour-weighted annual mean is 1.159403);
   * origin time zones from origin geography (not from data-center allocation ratios).
 """
 
@@ -41,7 +41,7 @@ def origin_region_timezones(reeds_path, inputs_case, county_proxies=None):
     hier = pd.read_csv(os.path.join(inputs_case, "hierarchy.csv")).rename(columns={"*r": "r"})
     out = {}
     if county_proxies is None:
-        county_proxies = pd.read_csv(os.path.join(reeds_path, "inputs", "datacenter", "ewsi4_origin", "us_county_proxies.csv"),
+        county_proxies = pd.read_csv(os.path.join(reeds_path, "inputs", "datacenter", "origin_proxies", "us_county_proxies.csv"),
                                      dtype={"fips": str, "ba": str})
     us = county_proxies[county_proxies["country"] == "USA"].groupby(["region", "ba"])["pop"].sum().reset_index()
     for region, g in us.groupby("region"):
@@ -91,11 +91,11 @@ def week_aware_multiplier(hmap, region_timezones, trace, numhours):
 
 INFERENCE_CLASSES = ("infer_interactive", "infer_batch")
 LEGACY_EXCEPTION_ID = "2022_CAN_INTERACTIVE_LEGACY_ORIGIN_INITIALIZATION"
-LEGACY_EXCEPTION = {"country": "CAN", "year": 2022, "service": "infer_interactive"}   # PI decision 2026-10-29
+LEGACY_EXCEPTION = {"country": "CAN", "year": 2022, "service": "infer_interactive"}
 
 
 def legacy_region_shares(reference_ba, r_ba, scenario, layout_year=2028):
-    """v3 capacity-located origin shares by country/region/class/year (only used for the PI-approved exception)."""
+    """Capacity-located origin shares by country/region/class/year (only used for the legacy exception)."""
     ref = reference_ba[(reference_ba["scenario"] == scenario) & (reference_ba["layout_year"] == layout_year)]
     ref = ref.merge(r_ba, on="ba", how="inner")
     g = ref.groupby(["country", "r", "service", "t"], as_index=False)["it_mw_avg"].sum()
@@ -104,10 +104,10 @@ def legacy_region_shares(reference_ba, r_ba, scenario, layout_year=2028):
 
 
 def build_origin_demand(country_ledger, weights, scenario, years, legacy_shares=None, method="base"):
-    """EWSI4 inference origin demand D_origin(c,o,k,t) = w(c,o,k) * D_country(c,k,t) [active IT MW, annual average].
+    """Inference origin demand D_origin(c,o,k,t) = w(c,o,k) * D_country(c,k,t) [active IT MW, annual average].
 
     Socioeconomic weights apply to every inference class and year, except the single explicit
-    2022_CAN_INTERACTIVE_LEGACY_ORIGIN_INITIALIZATION (country CAN, year 2022, class infer_interactive), which uses the v3
+    2022_CAN_INTERACTIVE_LEGACY_ORIGIN_INITIALIZATION (country CAN, year 2022, class infer_interactive), which uses the
     capacity-located shares renormalised to the same country total. Training is not an origin quantity (country pools).
     Fails closed on any missing or NOT_READY weight. Returns long rows with an origin_rule column."""
     w = weights[(weights["method"] == method) & weights["service"].isin(INFERENCE_CLASSES)]
@@ -121,7 +121,7 @@ def build_origin_demand(country_ledger, weights, scenario, years, legacy_shares=
     ex = LEGACY_EXCEPTION
     if ex["year"] in set(years):
         if legacy_shares is None:
-            raise ValueError(f"{LEGACY_EXCEPTION_ID} requires the v3 legacy shares")
+            raise ValueError(f"{LEGACY_EXCEPTION_ID} requires the legacy shares")
         mask = (rows["country"] == ex["country"]) & (rows["year"] == ex["year"]) & (rows["service"] == ex["service"])
         total = float(led[(led["country"] == ex["country"]) & (led["year"] == ex["year"])
                           & (led["service"] == ex["service"])]["it_mw_avg"].sum())
@@ -136,31 +136,31 @@ def build_origin_demand(country_ledger, weights, scenario, years, legacy_shares=
 
 
 def write_origin_case_inputs(reeds_path, inputs_case, reference_ba, r_ba, regions, scenario, years):
-    """Write the EWSI4 case demand inputs; returns (region inference demand frame, training pool frame).
+    """Write the case demand inputs; returns (region inference demand frame, training pool frame).
 
     datacenter_service_demand.csv rows: inference classes only, by origin region (*r, service, t, MW);
     datacenter_train_pool.csv rows: (*country, t, MW). Both reconcile exactly with the country ledger."""
     dc_dir = os.path.join(reeds_path, "inputs", "datacenter")
     ledger = pd.read_csv(os.path.join(dc_dir, "country_annual_service_demand.csv"))
-    weights = pd.read_csv(os.path.join(dc_dir, "demand_origin_weights_usacan_v1.csv"))
+    weights = pd.read_csv(os.path.join(dc_dir, "demand_origin_weights_usacan.csv"))
     legacy = legacy_region_shares(reference_ba, r_ba.rename(columns={"r": "r", "ba": "ba"}), scenario)
     od = build_origin_demand(ledger, weights, scenario, list(years), legacy_shares=legacy)
     od = od[od["region"].isin(regions) & (od["MW"] > 0)]
     missing = sorted(set(weights.loc[weights["status"] == "READY", "region"]) - set(regions))
     if missing:
-        raise ValueError(f"EWSI4 origin regions absent from the case hierarchy: {missing}")
+        raise ValueError(f"Origin regions absent from the case hierarchy: {missing}")
     demand = od.rename(columns={"region": "*r", "year": "t"})[["*r", "service", "t", "MW"]]
     led = ledger[(ledger["scenario"] == scenario) & (ledger["service"] == "train") & ledger["year"].isin(list(years))]
     pool = led[led["it_mw_avg"] > 0].rename(columns={"country": "*country", "year": "t", "it_mw_avg": "MW"})[["*country", "t", "MW"]]
     pool.round(9).to_csv(os.path.join(inputs_case, "datacenter_train_pool.csv"), index=False)
-    od.round(9).to_csv(os.path.join(inputs_case, "datacenter_ewsi4_origin_ledger.csv"), index=False)
+    od.round(9).to_csv(os.path.join(inputs_case, "datacenter_origin_ledger.csv"), index=False)
     # conservation (fail-closed): origin sums equal the ledger for every country/class/year
     tot = od.groupby(["country", "service", "year"])["MW"].sum()
     ref = ledger[(ledger["scenario"] == scenario) & ledger["year"].isin(list(years))
                  & ledger["service"].isin(INFERENCE_CLASSES) & (ledger["it_mw_avg"] > 0)].set_index(["country", "service", "year"])["it_mw_avg"]
     gap = (tot.reindex(ref.index).fillna(0.0) - ref).abs() / ref
     if (gap > 1e-9).any():
-        raise ValueError(f"EWSI4 origin demand does not reconcile with the country ledger: {gap[gap > 1e-9].to_dict()}")
+        raise ValueError(f"Origin demand does not reconcile with the country ledger: {gap[gap > 1e-9].to_dict()}")
     return demand.sort_values(["*r", "service", "t"]).reset_index(drop=True), pool
 
 

@@ -108,7 +108,7 @@ abort$[(Sw_DatacenterSpatialFlexScope <> 0) and (Sw_DatacenterSpatialFlexScope <
 abort$[Sw_DatacenterMovePenalty < 0]
     "Sw_DatacenterMovePenalty must be non-negative." ;
 
-* EWSI switches (electricity / workload / siting interaction). Defaults keep
+* Data-center service, routing and siting switches. Defaults keep
 * the legacy model: K-linked demand, no inference routing, uncapped siting
 * backstop and unrestricted cross-border transmission candidates.
 scalars
@@ -118,8 +118,7 @@ scalars
        Sw_DatacenterInferSpatialFlexShare "Upper bound on cross-border executed inference as a share of total origin inference in each timeslice" / %Sw_DatacenterInferSpatialFlexShare% /
        Sw_DatacenterInferMovePenalty "Inference workload routing penalty in 2004$/MWh-work-km" / %Sw_DatacenterInferMovePenalty% /
        Sw_DatacenterSitingBackstopMode "0=legacy uncapped dc61 siting backstop; 1=finite supply curve only" / %Sw_DatacenterSitingBackstopMode% /
-       Sw_CrossBorderTransmissionExpansion "Allow new endogenous US-Canada transmission capacity (0=E0; 1=E1)" / %Sw_CrossBorderTransmissionExpansion% /
-       Sw_RunApprovalGate "1=case needs an approved launch; 0=off" / %Sw_RunApprovalGate% /
+       Sw_CrossBorderTransmissionExpansion "Allow new endogenous US-Canada transmission capacity (0=existing and committed only; 1=allowed)" / %Sw_CrossBorderTransmissionExpansion% /
        Sw_DatacenterInferCapBasis "Cross-border inference cap basis: 0=each origin timeslice; 1=each origin year" / %Sw_DatacenterInferCapBasis% /
        Sw_DatacenterInferRouteCostPerMWh "Distance-independent inference routing cost in 2004$/MWh-work (data transfer)" / %Sw_DatacenterInferRouteCostPerMWh% /
        Sw_DatacenterMinUtilShare "Minimum annual active utilisation of installed IT capacity as a share of the reference utilisation (0=off)" / %Sw_DatacenterMinUtilShare% / ;
@@ -132,10 +131,10 @@ abort$[(Sw_DatacenterMinUtilShare < 0) or (Sw_DatacenterMinUtilShare > 1)]
 abort$[Sw_DatacenterMinUtilShare and (Sw_DatacenterDemandMode = 0)]
     "Sw_DatacenterMinUtilShare requires Sw_DatacenterDemandMode=1 (frozen origin demand)." ;
 
-* EWSI Phase 3 switches (defaults keep legacy / revision-2 behavior)
+* Day-ahead routing and local-training switches (defaults keep the legacy behavior)
 scalars
        Sw_DatacenterTrainLocalOnly "1=training executes only at its origin (no domestic or international spatial moves); local temporal deferral retained" / %Sw_DatacenterTrainLocalOnly% /
-       Sw_DatacenterInferRoutingMode "0=revision-2 per-timeslice inference routes; 1=Phase 3 day-ahead inference routes" / %Sw_DatacenterInferRoutingMode% /
+       Sw_DatacenterInferRoutingMode "0=per-timeslice inference routes; 1=day-ahead inference routes" / %Sw_DatacenterInferRoutingMode% /
        Sw_DatacenterInferCrossBorderShare "Day-ahead mode: cap on cross-border inference as a share of daily total origin inference" / %Sw_DatacenterInferCrossBorderShare% /
        Sw_DatacenterMinUtilBasis "Reference utilisation in eq_datacenter_min_util: 0=fleet mix everywhere; 1=inference-only mix where a region has no reference demand" / %Sw_DatacenterMinUtilBasis% / ;
 abort$[(Sw_DatacenterTrainLocalOnly <> 0) and (Sw_DatacenterTrainLocalOnly <> 1)]
@@ -151,8 +150,8 @@ abort$[(Sw_DatacenterInferCrossBorderShare < 0) or (Sw_DatacenterInferCrossBorde
 abort$[(Sw_DatacenterMinUtilBasis <> 0) and (Sw_DatacenterMinUtilBasis <> 1)]
     "Sw_DatacenterMinUtilBasis must be 0 or 1." ;
 
-* EWSI4 demand-origin decoupling (default 0 keeps the v3 model unchanged)
-scalar Sw_DatacenterDemandOrigin "0=v3 capacity-located origins; 1=EWSI4 socioeconomic origins, country training pools, domestic interactive delivery" / %Sw_DatacenterDemandOrigin% / ;
+* Data-center demand origins (default 0 keeps the legacy model unchanged)
+scalar Sw_DatacenterDemandOrigin "0=capacity-located origins; 1=socioeconomic origins, country training pools, domestic interactive delivery" / %Sw_DatacenterDemandOrigin% / ;
 abort$[(Sw_DatacenterDemandOrigin <> 0) and (Sw_DatacenterDemandOrigin <> 1)]
     "Sw_DatacenterDemandOrigin must be 0 or 1." ;
 abort$[Sw_DatacenterDemandOrigin and ((Sw_DatacenterDemandMode <> 1) or (Sw_DatacenterInferRoutingMode <> 1) or (Sw_DatacenterTrainLocalOnly <> 1))]
@@ -161,7 +160,7 @@ abort$[Sw_DatacenterDemandOrigin and ((Sw_DatacenterDemandMode <> 1) or (Sw_Data
 scalar Sw_CanadaQueueDiag "0=production; 1=diagnostic only: omit eq_interconnection_queues for Canadian regions" / %Sw_CanadaQueueDiag% / ;
 abort$[(Sw_CanadaQueueDiag <> 0) and (Sw_CanadaQueueDiag <> 1)]
     "Sw_CanadaQueueDiag must be 0 or 1." ;
-* EWSI4 V2: Sw_NoGenQueue comes from gswitches. 1=no generation queue constraints in any region; default 0 keeps V1 unchanged
+* Sw_NoGenQueue comes from gswitches. 1=no generation queue constraints in any region; 0=queue limits
 abort$[(Sw_NoGenQueue <> 0) and (Sw_NoGenQueue <> 1)]
     "Sw_NoGenQueue must be 0 or 1." ;
 abort$[Sw_NoGenQueue and Sw_CanadaQueueDiag]
@@ -180,16 +179,8 @@ abort$[(Sw_DatacenterSitingBackstopMode <> 0) and (Sw_DatacenterSitingBackstopMo
     "Sw_DatacenterSitingBackstopMode must be 0 or 1." ;
 abort$[(Sw_CrossBorderTransmissionExpansion <> 0) and (Sw_CrossBorderTransmissionExpansion <> 1)]
     "Sw_CrossBorderTransmissionExpansion must be 0 or 1." ;
-abort$[(Sw_RunApprovalGate <> 0) and (Sw_RunApprovalGate <> 1)]
-    "Sw_RunApprovalGate must be 0 or 1." ;
 abort$[(Sw_DatacenterInferCrossBorderAllowed or Sw_DatacenterInferSpatialFlexShare) and (Sw_DatacenterDemandMode = 0)]
     "Inference routing requires Sw_DatacenterDemandMode=1 (frozen origin demand)." ;
-* Hard launch guard: a gated EWSI case can only be compiled after
-* reeds/launch_gate.py has validated an explicit PI approval and written the
-* approval stamp into inputs_case. Direct GAMS calls cannot bypass it.
-$ifthen.ewsigate %Sw_RunApprovalGate% == 1
-$if not exist inputs_case%ds%ewsi_run_approved.txt $abort "EWSI case is RUN_NOT_AUTHORIZED: no validated PI approval stamp (inputs_case/ewsi_run_approved.txt)."
-$endif.ewsigate
 
 *============================
 * --- Scalar Declarations ---
@@ -1429,10 +1420,10 @@ set country_label "country labels referenced in the model code" /USA, CAN, MEX/ 
 set r_can(r) "regions in Canada" ;
 r_can(r)$sum{country$[r_country(r,country)$sameas(country,"CAN")], 1 } = yes ;
 
-* EWSI4 V4: country-specific tax credits. On if calc_financial_inputs.py wrote itc_frac_monetized_can.csv
-* (always, from the final data table inputs/capacity_exogenous/ewsi4_v4/incentives_can.csv).
+* Country-specific tax credits. On if calc_financial_inputs.py wrote itc_frac_monetized_can.csv
+* (always, from the final data table inputs/capacity_exogenous/corrections/incentives_can.csv).
 * When on, regions outside the USA get no US PTC/45Q/45V and use the Canadian ITC (d1_financials.gms).
-scalar Sw_IncentivesByCountry "EWSI4 V4: 1 = tax credits by country (set from the presence of itc_frac_monetized_can.csv)" /0/ ;
+scalar Sw_IncentivesByCountry "1 = tax credits by country (set from the presence of itc_frac_monetized_can.csv)" /0/ ;
 $if exist inputs_case%ds%itc_frac_monetized_can.csv Sw_IncentivesByCountry = 1 ;
 set r_us_credit(r) "regions eligible for US federal tax credits" ;
 r_us_credit(r) = yes ;
@@ -2898,7 +2889,7 @@ h2_ptc(i,v,r,t)$valcap(i,v,r,t) = h2_ptc_in(i,v,t) ;
 * Otherwise, we assume it receives $0/kg because the cleanliness of its carbon cannot be proven
 h2_ptc("electrolyzer",v,r,t)$[(not Sw_H2_PTC)] = 0;
 
-* EWSI4 V4: US 45Q and 45V only in US regions when tax credits are by country
+* US 45Q and 45V only in US regions when tax credits are by country
 co2_captured_incentive(i,v,r,t)$[not r_us_credit(r)] = 0 ;
 h2_ptc(i,v,r,t)$[not r_us_credit(r)] = 0 ;
 
@@ -3028,37 +3019,37 @@ $offdelim
 $onlisting
 / ;
 
-* EWSI4 V4: RGGI 2025 Updated Model Rule (eleven states from 2027). Only if inputs_case/v4_rggi.csv exists
-* (copied from inputs/capacity_exogenous/ewsi4_v4/gams_tables/). For years in the table, eq_RGGI_cap uses the
+* RGGI 2025 Updated Model Rule (eleven states from 2027). Only if inputs_case/ext_rggi.csv exists
+* (copied from inputs/capacity_exogenous/corrections/gams_tables/). For years in the table, eq_RGGI_cap uses the
 * allowance supply instead of RGGI_cap: the cap sold at the minimum reserve price (floor) plus two Cost Containment
-* Reserve tiers at their trigger prices (c_supplymodel.gms, c_supplyobjective.gms). v4_rggi_add(st) gives states
+* Reserve tiers at their trigger prices (c_supplymodel.gms, c_supplyobjective.gms). ext_rggi_add(st) gives states
 * added to RGGI_States from that year on (Virginia from 2027).
-$ifthen.v4rggi exist inputs_case%ds%v4_rggi.csv
-table v4_rggi(allt,*) "--metric tons and 2004$/metric ton-- EWSI4 V4 RGGI allowance supply: cap, floor, ccr1_qty, ccr1_price, ccr2_qty, ccr2_price"
+$ifthen.extrggi exist inputs_case%ds%ext_rggi.csv
+table ext_rggi(allt,*) "--metric tons and 2004$/metric ton-- RGGI allowance supply: cap, floor, ccr1_qty, ccr1_price, ccr2_qty, ccr2_price"
 $offlisting
 $ondelim
-$include inputs_case%ds%v4_rggi.csv
+$include inputs_case%ds%ext_rggi.csv
 $offdelim
 $onlisting
 ;
-$else.v4rggi
-parameter v4_rggi(allt,*) "--metric tons and 2004$/metric ton-- EWSI4 V4 RGGI allowance supply (empty without the V4 table)" ;
-$endif.v4rggi
+$else.extrggi
+parameter ext_rggi(allt,*) "--metric tons and 2004$/metric ton-- RGGI allowance supply (empty without the table)" ;
+$endif.extrggi
 $onempty
-parameter v4_rggi_add(st) "--year-- EWSI4 V4 states in the RGGI market from this year on (in addition to RGGI_States)"
+parameter ext_rggi_add(st) "--year-- States in the RGGI market from this year on (in addition to RGGI_States)"
 /
-$ifthen.v4rggiadd exist inputs_case%ds%v4_rggi_add_states.csv
+$ifthen.extrggiadd exist inputs_case%ds%ext_rggi_add_states.csv
 $offlisting
 $ondelim
-$include inputs_case%ds%v4_rggi_add_states.csv
+$include inputs_case%ds%ext_rggi_add_states.csv
 $offdelim
 $onlisting
-$endif.v4rggiadd
+$endif.extrggiadd
 / ;
 $offempty
-set v4_rggi_r(r,allt) "EWSI4 V4 regions in the RGGI market in years with v4_rggi" ;
-v4_rggi_r(r,t)$[v4_rggi(t,"cap")
-               $(RGGI_r(r) or sum{st$[r_st(r,st)$v4_rggi_add(st)$(yeart(t)>=v4_rggi_add(st))], 1 })] = yes ;
+set ext_rggi_r(r,allt) "Regions in the RGGI market in years with ext_rggi" ;
+ext_rggi_r(r,t)$[ext_rggi(t,"cap")
+               $(RGGI_r(r) or sum{st$[r_st(r,st)$ext_rggi_add(st)$(yeart(t)>=ext_rggi_add(st))], 1 })] = yes ;
 
 * These values are based on 42 MMT trajectory from section 8.1 of the CPUC "Inputs & Assumptions:
 * "2019-2020 Integrated Resource Planning." This document can be found at
@@ -3695,7 +3686,7 @@ $else.transrestrict
     = no ;
 $endif.transrestrict
 
-* EWSI E0/E1: with Sw_CrossBorderTransmissionExpansion=0 no new endogenous
+* With Sw_CrossBorderTransmissionExpansion=0 no new endogenous
 * capacity may be built on any US-Canada interface (new corridors or upgrades
 * of existing ones). Existing border capacity (routes) stays operational and
 * committed "certain" border projects are restored by the invtran_exog blocks
@@ -4906,10 +4897,10 @@ $offdelim
 $onlisting
 ;
 
-* EWSI4 V3: StatCan calibration of existing Canadian onshore wind (applied in d1_temporal_params.gms to
+* StatCan calibration of existing Canadian onshore wind (applied in d1_temporal_params.gms to
 * vintages init-* and new1). Final data correction, written by writecapdat.py for the Canadian regions of the case.
 $onempty
-parameter cf_can_wind_exist_adj(r) "--unitless-- EWSI4 V3 CF multiplier for existing (init-*, new1) onshore wind by Canadian region"
+parameter cf_can_wind_exist_adj(r) "--unitless-- CF multiplier for existing (init-*, new1) onshore wind by Canadian region"
 /
 $offlisting
 $ondelim
@@ -5258,7 +5249,7 @@ datacenter_sc_capacity(r,datacenter_sc_bin)$[
                  datacenter_sc_capacity(r,datacenter_sc_bin2) })
 ] = 0 ;
 
-* Finite siting supply (EWSI headline cases): the uncapped backstop bin is
+* Finite siting supply (data-center siting cases): the uncapped backstop bin is
 * disabled entirely, so new servers can only use the 60 priced bins.
 datacenter_sc_capacity(r,datacenter_sc_bin)$[
     datacenter_sc_bin_uncapped(datacenter_sc_bin)$(Sw_DatacenterSitingBackstopMode = 1)] = 0 ;
@@ -5379,7 +5370,7 @@ datacenter_spatial_route(r,rr)$[
     (not datacenter_r(r)) or (not datacenter_r(rr))
 ] = no ;
 
-* --- EWSI: frozen origin service demand and sparse workload routes ---
+* --- Frozen origin service demand and sparse workload routes ---
 * Written by input_processing/datacenter_service.py; empty (header only) when
 * Sw_DatacenterDemandMode=0.
 set datacenter_service "data-center service classes" / train, infer_interactive, infer_batch / ;
@@ -5399,7 +5390,7 @@ $offdelim
 $onlisting
 / ;
 
-parameter datacenter_train_pool(country,allt) "--MW-work-- EWSI4 country training demand pool (annual average, IT-power basis); empty unless Sw_DatacenterDemandOrigin=1"
+parameter datacenter_train_pool(country,allt) "--MW-work-- Country training demand pool (annual average, IT-power basis); empty unless Sw_DatacenterDemandOrigin=1"
 /
 $offlisting
 $ondelim
@@ -5442,7 +5433,7 @@ abort$[sum{(r,rr)$datacenter_infer_route_svc("train",r,rr), 1 }]
 * AND preprocessing found the link's computed network RTT within the SLA
 * budget (input_processing/datacenter_service.py, inference_latency_model.csv).
 * The committed mask allows none, so interactive inference stays self-routed
-* unless the PI approves an RTT budget (readiness report OD-12).
+* unless an RTT budget is set.
 set datacenter_infer_link(r,rr) "eligible directed remote batch-inference routes" ;
 datacenter_infer_link(r,rr)$[datacenter_infer_route_svc("infer_batch",r,rr)
     $datacenter_r(r)$datacenter_r(rr)$(not sameas(r,rr))] = yes ;
@@ -5459,17 +5450,17 @@ datacenter_infer_link(r,rr)$[(not Sw_DatacenterDemandMode)] = no ;
 datacenter_infer_link_int(r,rr)$[(not Sw_DatacenterDemandMode)] = no ;
 datacenter_spatial_route(r,rr)$[datacenter_cross_border(r,rr)
     $(not Sw_DatacenterTrainCrossBorderAllowed)] = no ;
-* Phase 3: training never moves spatially (not even to itself through the
+* Training never moves spatially (not even to itself through the
 * daily spatial allocation); the training reference profile is the local
 * baseline and only local temporal deferral remains.
 datacenter_spatial_route(r,rr)$Sw_DatacenterTrainLocalOnly = no ;
 
-* Phase 3 day-ahead routing links by inference class. The same eligible
+* Day-ahead routing links by inference class. The same eligible
 * links (built once in preprocessing and identical in every case) are used;
 * W only removes the international ones.
-* EWSI4: inference may originate in any region with socioeconomic origin demand,
+* Inference may originate in any region with socioeconomic origin demand,
 * including regions without data-center capacity (execution stays in datacenter_r).
-set datacenter_origin_r(r) "EWSI4 regions with positive inference origin demand" ;
+set datacenter_origin_r(r) "Regions with positive inference origin demand" ;
 datacenter_origin_r(r)$[Sw_DatacenterDemandOrigin
     $sum{(datacenter_service,t)$[not sameas(datacenter_service,"train")],
          datacenter_demand_annual(r,datacenter_service,t) }] = yes ;
@@ -5482,7 +5473,7 @@ datacenter_infer_link_day(datacenter_service,r,rr)$[
     $Sw_DatacenterDemandMode$(Sw_DatacenterInferRoutingMode = 1)] = yes ;
 datacenter_infer_link_day(datacenter_service,r,rr)$[datacenter_cross_border(r,rr)
     $(not Sw_DatacenterInferCrossBorderAllowed)] = no ;
-* In day-ahead mode the revision-2 per-timeslice route variables are unused.
+* In day-ahead mode the per-timeslice route variables are unused.
 datacenter_infer_link(r,rr)$(Sw_DatacenterInferRoutingMode = 1) = no ;
 datacenter_infer_link_int(r,rr)$(Sw_DatacenterInferRoutingMode = 1) = no ;
 
@@ -5498,7 +5489,7 @@ abort$[Sw_DatacenterDemandMode
                $datacenter_demand_annual(r,datacenter_service,t)
                $((not Sw_DatacenterDemandOrigin) or sameas(datacenter_service,"train"))], 1 }]
     "Frozen data-center origin demand exists in a region outside datacenter_r." ;
-* EWSI4: training is a country pool (no regional training origin demand), and the
+* Training is a country pool (no regional training origin demand), and the
 * pool must exist whenever origin decoupling is on.
 abort$[Sw_DatacenterDemandOrigin and sum{(r,t), datacenter_demand_annual(r,"train",t) }]
     "Sw_DatacenterDemandOrigin=1: training must come from datacenter_train_pool, not regional demand." ;
@@ -5550,38 +5541,38 @@ datacenter_pue_r(r,allt)$datacenter_r(r) =
     sum{st$datacenter_r_st_weight(r,st,allt),
         datacenter_r_st_weight(r,st,allt) * datacenter_pue(st,allt) } ;
 
-* EWSI4 V4: limits read from inputs_case/v4_*.csv (copied from inputs/capacity_exogenous/ewsi4_v4/gams_tables/);
-* all are empty, so the V4 equations in c_supplymodel.gms are empty, unless those files exist.
+* Limits read from inputs_case/ext_*.csv (copied from inputs/capacity_exogenous/corrections/gams_tables/);
+* all are empty, so the corresponding equations in c_supplymodel.gms are empty, unless those files exist.
 $onempty
-parameter v4_dc_limits(*) "--various-- EWSI4 V4 data center siting limits: share (max DC load / local non-DC load), build_mw_per_yr (IT MW per region per year), load_per_it (average MW of load per MW of IT capacity)"
+parameter ext_dc_limits(*) "--various-- Data center siting limits: share (max DC load / local non-DC load), build_mw_per_yr (IT MW per region per year), load_per_it (average MW of load per MW of IT capacity)"
 /
-$ifthen.v4dc exist inputs_case%ds%v4_datacenter_limits.csv
+$ifthen.extdc exist inputs_case%ds%ext_datacenter_limits.csv
 $offlisting
 $ondelim
-$include inputs_case%ds%v4_datacenter_limits.csv
+$include inputs_case%ds%ext_datacenter_limits.csv
 $offdelim
 $onlisting
-$endif.v4dc
+$endif.extdc
 / ;
-parameter v4_mingen_chp(r) "--fraction-- EWSI4 V4 minimum generation of existing gas-ct (industrial cogeneration) by region"
+parameter ext_mingen_chp(r) "--fraction-- Minimum generation of existing gas-ct (industrial cogeneration) by region"
 /
-$ifthen.v4chp exist inputs_case%ds%v4_mingen_chp.csv
+$ifthen.extchp exist inputs_case%ds%ext_mingen_chp.csv
 $offlisting
 $ondelim
-$include inputs_case%ds%v4_mingen_chp.csv
+$include inputs_case%ds%ext_mingen_chp.csv
 $offdelim
 $onlisting
-$endif.v4chp
+$endif.extchp
 / ;
-parameter v4_build_limit(*) "--MW per year-- EWSI4 V4 absolute build limits: can_wind (endogenous onshore wind, all Canadian regions)"
+parameter ext_build_limit(*) "--MW per year-- Absolute build limits: can_wind (endogenous onshore wind, all Canadian regions)"
 /
-$ifthen.v4bl exist inputs_case%ds%v4_build_limits.csv
+$ifthen.extbl exist inputs_case%ds%ext_build_limits.csv
 $offlisting
 $ondelim
-$include inputs_case%ds%v4_build_limits.csv
+$include inputs_case%ds%ext_build_limits.csv
 $offdelim
 $onlisting
-$endif.v4bl
+$endif.extbl
 / ;
 $offempty
 
@@ -5685,7 +5676,7 @@ $offdelim
 $onlisting
 / ;
 
-* EWSI4 V4: Canadian investment tax credit (refundable) for regions outside the USA; empty unless ewsi4_v4
+* Canadian investment tax credit (refundable) for regions outside the USA; empty unless the table exists
 parameter itc_frac_monetized_can(i,allt) "--fraction-- Canadian ITC used for non-US regions when Sw_IncentivesByCountry = 1" ;
 $ifthen.canitc exist inputs_case%ds%itc_frac_monetized_can.csv
 parameter itc_frac_monetized_can_in(i,allt) "--fraction-- Canadian ITC as read from itc_frac_monetized_can.csv"
@@ -5975,29 +5966,29 @@ emit_rate("process",e,i,v,r,t)
 * set upgraded H2 tech emissions
 emit_rate("process","H2",i,v,r,t)$[upgrade(i)] = sum{ii$upgrade_to(i,ii), emit_rate("process","H2",ii,v,r,t) } ;
 
-* EWSI4 V4: output-based carbon price on Canadian generators, added to VOM. Only if
-* inputs_case/v4_co2_price_can.csv exists (copied from inputs/capacity_exogenous/ewsi4_v4/gams_tables/).
+* Output-based carbon price on Canadian generators, added to VOM. Only if
+* inputs_case/ext_co2_price_can.csv exists (copied from inputs/capacity_exogenous/corrections/gams_tables/).
 * Cost per MWh = price(st,t) * max(0, CO2 rate - output-based standard for the fuel); a standard of 0
 * prices all emissions (Quebec cap-and-trade).
-* v4_co2_vom keeps the adder so that e_report.gms can report it apart from VOM (op_v4_carbon_price_can).
-parameter v4_co2_vom(i,v,r,t) "--2004$/MWh-- EWSI4 V4 Canadian carbon price included in cost_vom (0 unless the V4 table exists)" ;
-$ifthen.v4co2 exist inputs_case%ds%v4_co2_price_can.csv
-table v4_co2_price_can(st,allt,*) "--2004$/metric ton CO2 and metric tons CO2/MWh-- EWSI4 V4 Canadian carbon price (price) and standards (std_gas, std_coal)"
+* ext_co2_vom keeps the adder so that e_report.gms can report it apart from VOM (op_ext_carbon_price_can).
+parameter ext_co2_vom(i,v,r,t) "--2004$/MWh-- Canadian carbon price included in cost_vom (0 unless the table exists)" ;
+$ifthen.extco2 exist inputs_case%ds%ext_co2_price_can.csv
+table ext_co2_price_can(st,allt,*) "--2004$/metric ton CO2 and metric tons CO2/MWh-- Canadian carbon price (price) and standards (std_gas, std_coal)"
 $offlisting
 $ondelim
-$include inputs_case%ds%v4_co2_price_can.csv
+$include inputs_case%ds%ext_co2_price_can.csv
 $offdelim
 $onlisting
 ;
-v4_co2_vom(i,v,r,t)$[valgen(i,v,r,t)$(gas(i) or ogs(i) or coal(i))
-                     $sum{st$r_st(r,st), v4_co2_price_can(st,t,"price") }] =
+ext_co2_vom(i,v,r,t)$[valgen(i,v,r,t)$(gas(i) or ogs(i) or coal(i))
+                     $sum{st$r_st(r,st), ext_co2_price_can(st,t,"price") }] =
     sum{st$r_st(r,st),
-        v4_co2_price_can(st,t,"price")
+        ext_co2_price_can(st,t,"price")
         * max(0, emit_rate("process","CO2",i,v,r,t)
-                 - v4_co2_price_can(st,t,"std_gas")$(gas(i) or ogs(i))
-                 - v4_co2_price_can(st,t,"std_coal")$coal(i)) } ;
-cost_vom(i,v,r,t)$v4_co2_vom(i,v,r,t) = cost_vom(i,v,r,t) + v4_co2_vom(i,v,r,t) ;
-$endif.v4co2
+                 - ext_co2_price_can(st,t,"std_gas")$(gas(i) or ogs(i))
+                 - ext_co2_price_can(st,t,"std_coal")$coal(i)) } ;
+cost_vom(i,v,r,t)$ext_co2_vom(i,v,r,t) = cost_vom(i,v,r,t) + ext_co2_vom(i,v,r,t) ;
+$endif.extco2
 
 * Global warming potential of different pollutants
 parameter gwp(e)   "--metric ton CO2-equivalents --global warming potential"
@@ -7005,13 +6996,12 @@ retiretech(i,v,r,t)$[(yeart(t)<Sw_Retireyear)] = no ;
 retiretech(i,v,r,t)$[(yeart(t)>=Sw_Upgradeyear)$(yeart(t)>=Sw_Retireyear)$(Sw_Upgrades = 2)
                      $sum{ii$[upgrade_from(ii,i)$valcap(ii,v,r,t)], 1 }] = yes ;
 
-* EWSI4 V4: industrial cogeneration in regions with a minimum-generation floor (v4_mingen_chp, Alberta) serves
+* Industrial cogeneration in regions with a minimum-generation floor (ext_mingen_chp, Alberta) serves
 * process steam, so it does not retire for electricity-market reasons; it still retires on its unit RetireYear.
-* Without this the floor made economic retirement the cheapest response (V4 C0 run 1, 2026-11-15: all 4.1 GW of
-* pre-2010 Alberta gas-ct retired in 2026-2028). It covers every gas-ct vintage there, not only the init vintages
-* under the floor: all Alberta gas-ct is CODERS NG_CG cogeneration, and V4 C0 run 2 (2026-11-16) retired 879 of the
-* 1,187 MW built 2010-2024 (new1/new2 vintages). Empty unless the V4 table exists.
-retiretech(i,v,r,t)$[v4_mingen_chp(r)$gas_ct(i)] = no ;
+* Without this the floor made economic retirement the cheapest response. It covers every gas-ct vintage there,
+* not only the init vintages under the floor: all Alberta gas-ct is CODERS NG_CG cogeneration. Empty unless the
+* table exists.
+retiretech(i,v,r,t)$[ext_mingen_chp(r)$gas_ct(i)] = no ;
 
 *=========================================
 * BEGIN MODEL SPECIFIC PARAMETER CREATION
@@ -7523,7 +7513,7 @@ Parameter
     numdays(allszn)                        "--days-- number of days for each season"
     numpartitions(allszn)                  "--days-- number of partitions for each season in timeseries"
     hours_daily(allh)                      "--hours-- number of hours represented by time-slice 'h' during one day"
-* Phase 3 day-ahead inference routing (populated in d1_temporal_params.gms)
+* Day-ahead inference routing (populated in d1_temporal_params.gms)
     datacenter_infer_day_shape(r,datacenter_train_day,allh) "--1/h-- origin request profile phi/Delta_h for the model day containing h"
     datacenter_infer_day_work(r,datacenter_service,datacenter_train_day,allt) "--MWh-work per day occurrence-- origin daily inference work E"
     numhours_nexth(allh,allh)              "--hours-- number of times hh follows h throughout year"

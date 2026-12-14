@@ -1,7 +1,7 @@
-"""EWSI4 V4 corrections to initial Canada-US transmission limits (used by transmission.py).
+"""Corrections to initial Canada-US transmission limits (used by transmission.py).
 
 Final data corrections (always applied; see data_corrections.py). The tables live in
-inputs/capacity_exogenous/ewsi4_v4/ and name interfaces by usacan_aggreg zones. They are applied at any spatial
+inputs/capacity_exogenous/corrections/ and name interfaces by usacan_aggreg zones. They are applied at any spatial
 resolution and hierarchy: a correction acts on the network lines that cross the boundary between its two zones
 (found from the BAs or counties at the lines' ends), and the corrected total is shared among those lines in
 proportion to their current capacity. With usacan_aggreg zones this is one line per interface, so the result is

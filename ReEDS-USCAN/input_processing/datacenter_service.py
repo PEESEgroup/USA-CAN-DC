@@ -1,5 +1,5 @@
 """
-EWSI (electricity / workload / siting interaction) data-center inputs.
+Data-center service demand and routing inputs.
 
 This module builds the inputs that separate exogenous AI *service demand* from
 the endogenous location of AI servers:
@@ -14,7 +14,7 @@ the endogenous location of AI servers:
   eligibility mask.
 - A finite-supply preflight for endogenous siting with the uncapped backstop
   bin disabled.
-- File checksums so C0-C8 can prove identical demand inputs.
+- File checksums so that all cases can prove identical demand inputs.
 
 Units: work is expressed as MWh-work, defined (workload_conversion.csv) as the
 active IT energy needed at the reference-path server performance. The
@@ -34,8 +34,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from input_processing import datacenter as dc  # noqa: E402
 
 
-# Must match datacenter_rho_idle / datacenter_rho_max in b_inputs.gms
-# (tests/test_ewsi_inputs.py checks this).
+# Must match datacenter_rho_idle / datacenter_rho_max in b_inputs.gms.
 RHO_IDLE = 0.23
 RHO_MAX = 0.88
 
@@ -58,9 +57,9 @@ CASE_DEMAND_FILE = "datacenter_service_demand.csv"
 CASE_IT_REF_FILE = "datacenter_it_ref.csv"
 CASE_INFER_ROUTE_FILE = "datacenter_infer_route.csv"
 CASE_INFER_DISTANCE_FILE = "datacenter_infer_move_distance.csv"
-CASE_ROUTE_AUDIT_FILE = "datacenter_ewsi_route_audit.csv"
-CASE_PREFLIGHT_FILE = "datacenter_ewsi_supply_preflight.csv"
-CASE_MANIFEST_FILE = "datacenter_ewsi_manifest.csv"
+CASE_ROUTE_AUDIT_FILE = "datacenter_route_audit.csv"
+CASE_PREFLIGHT_FILE = "datacenter_supply_preflight.csv"
+CASE_MANIFEST_FILE = "datacenter_service_manifest.csv"
 
 
 def sha256_file(path):
@@ -92,8 +91,8 @@ def _share_switch(sw, name, default):
     return value
 
 
-def read_ewsi_switches(sw):
-    """Return validated EWSI switches with legacy-preserving defaults."""
+def read_datacenter_switches(sw):
+    """Return validated data-center switches with legacy-preserving defaults."""
     out = {
         "demand_mode": _int_switch(sw, "Sw_DatacenterDemandMode", 0, {0, 1}),
         "train_cross_border": _int_switch(
@@ -110,7 +109,6 @@ def read_ewsi_switches(sw):
         "transmission_border_expansion": _int_switch(
             sw, "Sw_CrossBorderTransmissionExpansion", 1, {0, 1}
         ),
-        "run_gate": _int_switch(sw, "Sw_RunApprovalGate", 0, {0, 1}),
         "eligibility": str(sw.get("Sw_DatacenterInferRoutingEligibility", "default")),
     }
     out["infer_cap_basis"] = _int_switch(sw, "Sw_DatacenterInferCapBasis", 0, {0, 1})
@@ -721,7 +719,7 @@ def finite_supply_preflight(k_ref, demand, supply_curve, region_country, layout_
 def border_candidate_sets(trancap_fut, region_country, border_expansion):
     """Split future transmission candidates into domestic/border sets.
 
-    Mirrors the E0/E1 rule in b_inputs.gms: with border_expansion=0 every
+    Mirrors the border-expansion rule in b_inputs.gms: with border_expansion=0 every
     endogenous (``possible``) cross-country candidate is removed while
     committed (``certain``) projects and existing capacity stay legal.
     Domestic candidates are never changed.
@@ -763,16 +761,16 @@ CASE_TRAIN_POOL_FILE = "datacenter_train_pool.csv"
 
 
 def _write_empty_train_pool(inputs_case):
-    """EWSI4 training-pool input; header only unless Sw_DatacenterDemandOrigin=1."""
+    """Training-pool input; header only unless Sw_DatacenterDemandOrigin=1."""
     pd.DataFrame(columns=["*country", "t", "MW"]).to_csv(
         os.path.join(inputs_case, CASE_TRAIN_POOL_FILE), index=False)
 
 
-def write_case_inputs(reeds_path, inputs_case, sw, ewsi, hierarchy, region_col,
+def write_case_inputs(reeds_path, inputs_case, sw, dc_sw, hierarchy, region_col,
                       scenario, layout_year, years, supply_curve, region_timezones,
                       distance_km, train_routes, n_train_days):
     """Write frozen-demand/routing inputs (or empty placeholders in legacy mode)."""
-    if not ewsi["demand_mode"]:
+    if not dc_sw["demand_mode"]:
         _empty_case_outputs(inputs_case)
         return None
 
@@ -787,16 +785,16 @@ def write_case_inputs(reeds_path, inputs_case, sw, ewsi, hierarchy, region_col,
     unmodeled = sorted(set(ref["ba"]) - set(r_ba["ba"].astype(str)))
     if unmodeled:
         print(
-            "EWSI: reference demand for BAs outside the modeled domain is excluded "
+            "Reference demand for BAs outside the modeled domain is excluded "
             f"(recorded in {CASE_ROUTE_AUDIT_FILE}): {unmodeled}"
         )
     demand, k_ref = aggregate_reference_to_regions(
         ref, scenario, layout_year, r_ba, regions, years, allow_unmapped=True
     )
-    if ewsi.get("demand_origin"):
-        # EWSI4: socioeconomic inference origins (with the single PI-approved
-        # 2022 CAN interactive legacy initialisation) and country training pools;
-        # the v3 reference path above is kept only for k_ref / priority routes.
+    if dc_sw.get("demand_origin"):
+        # Socioeconomic inference origins (with the single 2022 CAN interactive
+        # legacy initialisation) and country training pools; the capacity-located
+        # reference path above is kept only for k_ref / priority routes.
         import datacenter_origin
         demand, train_pool = datacenter_origin.write_origin_case_inputs(
             reeds_path, inputs_case, ref, r_ba, regions, scenario, years)
@@ -813,11 +811,11 @@ def write_case_inputs(reeds_path, inputs_case, sw, ewsi, hierarchy, region_col,
     has_supply = set(finite.loc[finite["capacity_mw"] > 0, "r"].astype(str))
     has_ref = set(k_ref["*r"])
     candidates = sorted((has_supply | has_ref) & set(regions))
-    eligibility_file = (ROUTE_ELIGIBILITY_FILE if ewsi["eligibility"] in ("", "default")
-                        else ewsi["eligibility"])
+    eligibility_file = (ROUTE_ELIGIBILITY_FILE if dc_sw["eligibility"] in ("", "default")
+                        else dc_sw["eligibility"])
     mask = read_route_eligibility(datacenter_dir, eligibility_file)
     routes = make_inference_routes(
-        mask, region_country, distance_km, candidates, ewsi["infer_max_routes"],
+        mask, region_country, distance_km, candidates, dc_sw["infer_max_routes"],
         origins=sorted(set(demand["*r"])), rtt_ms=read_latency_model(datacenter_dir),
         priority_destinations=set(k_ref.loc[k_ref["MW"] > 0, "*r"]),
     )
@@ -833,12 +831,12 @@ def write_case_inputs(reeds_path, inputs_case, sw, ewsi, hierarchy, region_col,
         int(region_country.get(o) != region_country.get(d))
         for o, d in zip(train["r"], train["rr"])
     ]
-    if not ewsi["train_cross_border"]:
+    if not dc_sw["train_cross_border"]:
         train = train.loc[train["cross_border"] == 0]
-    if ewsi["train_local_only"]:
-        train = train.iloc[0:0]          # Phase 3: no training spatial routes at all
+    if dc_sw["train_local_only"]:
+        train = train.iloc[0:0]          # no training spatial routes at all
     audit = route_audit(routes, n_timeslices, len(years), train, n_train_days)
-    if ewsi["infer_routing_mode"] == 1:
+    if dc_sw["infer_routing_mode"] == 1:
         # One daily allocation per link, day and class; each enters the
         # executed-inference balance of every timeslice of its day at both ends.
         slices_per_day = n_timeslices / max(n_train_days, 1)
@@ -870,30 +868,30 @@ def write_case_inputs(reeds_path, inputs_case, sw, ewsi, hierarchy, region_col,
         infer_peak_multiplier=peak,
         train_spatial_share=float(sw.get("Sw_DatacenterSpatialFlexShare", 0.0)),
         train_temporal_share=float(sw.get("Sw_DatacenterTrainTemporalFlexShare", 0.0)),
-        infer_cross_share=ewsi["infer_share"],
-        infer_cross_border=int(ewsi["infer_cross_border"] or ewsi["infer_routing_mode"] == 1),
-        train_cross_border=ewsi["train_cross_border"],
+        infer_cross_share=dc_sw["infer_share"],
+        infer_cross_border=int(dc_sw["infer_cross_border"] or dc_sw["infer_routing_mode"] == 1),
+        train_cross_border=dc_sw["train_cross_border"],
     )
     preflight.to_csv(os.path.join(inputs_case, CASE_PREFLIGHT_FILE), index=False)
     deployment_type = int(float(sw.get("Sw_DatacenterDeploymentType", 0)))
-    if deployment_type > 0 and ewsi["backstop_mode"] == 1:
+    if deployment_type > 0 and dc_sw["backstop_mode"] == 1:
         relevant = {1: ["country_additions", "local_pinned"],
                     2: ["continental_additions", "local_pinned"]}[deployment_type]
-        if ewsi.get("demand_origin"):
-            # EWSI4 interactive/batch demand is delivered over SLA-screened domestic
+        if dc_sw.get("demand_origin"):
+            # Interactive/batch demand is delivered over SLA-screened domestic
             # routes, so 'local_pinned' (all interactive executed at its origin) is
             # recorded but not enforced; delivery feasibility is audited separately.
             relevant = [c for c in relevant if c != "local_pinned"]
         failed = preflight.loc[preflight["check"].isin(relevant) & ~preflight["ok"]]
         if not failed.empty:
             raise ValueError(
-                "EWSI finite data-center supply preflight failed; the uncapped dc61 "
+                "Finite data-center supply preflight failed; the uncapped dc61 "
                 "backstop is disabled, so these shortfalls would make siting "
-                f"infeasible (PI decision required):\n{failed.to_string(index=False)}"
+                f"infeasible:\n{failed.to_string(index=False)}"
             )
 
     write_manifest(reeds_path, inputs_case, scenario, eligibility_file,
-                   demand_origin=bool(ewsi.get("demand_origin")))
+                   demand_origin=bool(dc_sw.get("demand_origin")))
     return {"demand": demand, "k_ref": k_ref, "routes": routes, "audit": audit,
             "preflight": preflight}
 
@@ -902,7 +900,7 @@ def write_manifest(reeds_path, inputs_case, scenario, eligibility_file=ROUTE_ELI
                    demand_origin=False):
     """Record checksums of every file that defines frozen service demand.
 
-    The demand_defining rows must be identical across C0-C8; routing rows may
+    The demand_defining rows must be identical across cases; routing rows may
     legitimately differ only in derived audit outputs.
     """
     datacenter_dir = os.path.join(reeds_path, "inputs", "datacenter")
@@ -919,7 +917,7 @@ def write_manifest(reeds_path, inputs_case, scenario, eligibility_file=ROUTE_ELI
         ("routing", os.path.join(inputs_case, CASE_INFER_ROUTE_FILE)),
         ("routing", os.path.join(inputs_case, CASE_INFER_DISTANCE_FILE)),
     ] + ([("demand_defining", os.path.join(datacenter_dir, f)) for f in (
-        "country_annual_service_demand.csv", "demand_origin_weights_usacan_v1.csv")]
+        "country_annual_service_demand.csv", "demand_origin_weights_usacan.csv")]
          + [("demand_defining", os.path.join(inputs_case, CASE_TRAIN_POOL_FILE)),
             ("demand_defining", os.path.join(inputs_case, "datacenter_infer_multiplier.csv"))]
          if demand_origin else []):
@@ -934,7 +932,7 @@ def write_manifest(reeds_path, inputs_case, scenario, eligibility_file=ROUTE_ELI
 
 
 if __name__ == "__main__" and not hasattr(sys, "ps1"):
-    parser = argparse.ArgumentParser(description="EWSI data-center reference inputs")
+    parser = argparse.ArgumentParser(description="Data-center reference inputs")
     parser.add_argument("reeds_path", help="ReEDS directory")
     parser.add_argument("--write-reference", action="store_true",
                         help="Rebuild inputs/datacenter/" + REFERENCE_DEMAND_FILE)

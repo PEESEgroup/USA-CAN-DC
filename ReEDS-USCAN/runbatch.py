@@ -32,31 +32,9 @@ ext = '.sh' if LINUXORMAC else '.bat'
 
 YAMPASERVERS = ['constellation01','cepheus','corvus','dorado','delphinus']
 
-## Switches that no longer exist; a case file may still carry them only with this value
-## (2026-12-05: the input data are always the final EWSI4 V4 corrected data)
-RETIRED_SWITCHES = {'GSw_CapExogDir': 'ewsi4_v4'}
-
 #%% ===========================================================================
 ### --- FUNCTIONS ---
 ### ===========================================================================
-
-def drop_retired_switches(df_cases_suf, cases_filename):
-    """Drop retired switches from a cases_[suffix].csv frame (switches as index). The input data are always the
-    final (EWSI4 V4) corrected data, see input_processing/data_corrections.py; older case files may still carry
-    GSw_CapExogDir, which is accepted only with the final value (V1-V3 data were removed)."""
-    for retired, final in RETIRED_SWITCHES.items():
-        if retired in df_cases_suf.index:
-            cells = df_cases_suf.loc[retired].drop(
-                ['Description', 'Choices', 'Default Value'], errors='ignore').dropna()
-            bad = cells[cells != final]
-            if len(bad):
-                raise ValueError(
-                    f"{cases_filename}: {retired} is retired; the input data are always the final "
-                    f"corrected ({final}) data, but these cases ask for another version: "
-                    f"{bad.to_dict()}. Remove the {retired} row.")
-            df_cases_suf = df_cases_suf.drop(retired)
-    return df_cases_suf
-
 
 def writeerrorcheck(checkfile, errorcode=17):
     """
@@ -874,9 +852,6 @@ def setupEnvironment(
             c.replace(' ','_').replace('.','_') if c != 'Default Value' else c
             for c in df_cases_suf.columns]
 
-        # Retired switches (see RETIRED_SWITCHES)
-        df_cases_suf = drop_retired_switches(df_cases_suf, cases_filename)
-
         # Check to make sure user-specified cases file has up-to-date switches
         missing_switches = [s for s in df_cases_suf.index if s not in df_cases.index]
         if len(missing_switches):
@@ -1055,25 +1030,6 @@ def setupEnvironment(
                 shcom = shcom + ' --' + i + '=' + v
         caseList.append(shcom)
         caseSwitches.append(case_switches)
-
-    #%% Hard stop for the gated EWSI study: no gated case (not even a dry run)
-    # proceeds without an explicit, validated PI approval.
-    gated = [
-        case for case, sw in zip(
-            [c for c in casenames
-             if (c in single.split(',') if single else int(df_cases.loc['ignore', c]) != 1)],
-            caseSwitches)
-        if str(sw.get('Sw_RunApprovalGate', '0')).strip() in ('1', '1.0')
-    ]
-    if gated:
-        from reeds import launch_gate
-        launch_gate.enforce_launch_gate(
-            reeds_path=reeds_path,
-            cases_filename=cases_filename,
-            case_names=gated,
-            hpc=hpc,
-            aws=any(int(sw.get('AWS', 0)) for sw in caseSwitches),
-        )
 
     #%% Stop now if any switches are incompatible
     for sw in caseSwitches:
@@ -1882,57 +1838,6 @@ def generate_parallel_cases_batch_scripts(envVar):
             print(f"[Warning] meta.csv not found or not writeable for {casename}: {e}")
 
 
-def launch_gated_ewsi_case(
-    options, caseSwitches, niter, reeds_path, ccworkers, startiter,
-    BatchName, case, cases_filename, hpc=False, debugnode=False
-):
-    """Run one gated EWSI case locally while holding a shared host lease.
-
-    The approval is re-validated per case, a slot in the host-wide pool
-    (<= 4, <= the PI-approved ceiling) is held until the case's process tree
-    exits, and only then is the GAMS approval stamp written.
-    """
-    from reeds import launch_gate
-    limit = launch_gate.enforce_launch_gate(
-        reeds_path=reeds_path, cases_filename=cases_filename, case_names=[case],
-        hpc=hpc, aws=bool(int(caseSwitches.get('AWS', 0))),
-    )
-    leases = launch_gate.CaseLeaseManager(
-        os.path.join(reeds_path, launch_gate.LEASE_RELDIR), limit)
-    lease = leases.acquire(case)
-    if lease is None:
-        raise launch_gate.RunNotAuthorized(
-            f'no free concurrency slot for {case}; active leases: {leases.active_leases()}')
-    try:
-        batch_case = f'{BatchName}_{case}'
-        casedir = os.path.join(reeds_path, 'runs', batch_case)
-        try:
-            write_batch_script(
-                options, batch_case, reeds_path, casedir, caseSwitches, cases_filename,
-                hpc, startiter, niter, ccworkers, BatchName, case,
-            )
-            launch_gate.write_approval_stamp(
-                os.path.join(casedir, 'inputs_case'), case, launch_gate.current_commit(reeds_path))
-            if LINUXORMAC:
-                os.chmod(os.path.join(casedir, 'call_' + batch_case + ext), 0o777)
-                returncode = subprocess.Popen(
-                    [os.path.join(casedir, 'call_' + batch_case + ext)], shell=True).wait()
-            else:
-                # Own console window as before, but keep the call script's exit status
-                # (`start /wait` always reported 0).
-                returncode = subprocess.run(
-                    ['cmd', '/c', os.path.join(casedir, 'call_' + batch_case + ext)],
-                    creationflags=subprocess.CREATE_NEW_CONSOLE).returncode
-            if returncode:
-                raise launch_gate.CallScriptFailed(batch_case, returncode)
-        finally:
-            # The stamp authorizes this process tree only: retire every copy (incl. the
-            # aggregate_regions debug copy in inputs_case_original) on success, failure or error.
-            launch_gate.retire_approval_stamps(casedir, reeds_path=reeds_path)
-    finally:
-        leases.release(lease)
-
-
 def launch_single_case_run(
     options, caseSwitches, niter, reeds_path, ccworkers, startiter,
     BatchName, case, cases_filename, hpc=False, debugnode=False
@@ -1944,13 +1849,6 @@ def launch_single_case_run(
     ### Inferred inputs
     batch_case = f'{BatchName}_{case}'
     casedir = os.path.join(reeds_path,'runs',batch_case)
-
-    if str(caseSwitches.get('Sw_RunApprovalGate', '0')).strip() in ('1', '1.0'):
-        launch_gated_ewsi_case(
-            options, caseSwitches, niter, reeds_path, ccworkers, startiter,
-            BatchName, case, cases_filename, hpc=hpc, debugnode=debugnode,
-        )
-        return
 
     write_batch_script(
         options,

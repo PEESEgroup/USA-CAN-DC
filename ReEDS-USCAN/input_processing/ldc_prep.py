@@ -414,8 +414,8 @@ def main(reeds_path, inputs_case):
             load_profiles = pd.concat([load_profiles, adoption_by_profile])
             load_profiles = load_profiles.groupby(["year", "hour"]).sum()
 
-    # Final data correction (EWSI4 V4): scale load growth by state/province (e.g. Quebec to the
-    # Hydro-Quebec path) from inputs/capacity_exogenous/ewsi4_v4/load_growth_scale.csv
+    # Final data correction: scale load growth by state/province (e.g. Quebec to the
+    # Hydro-Quebec path) from inputs/capacity_exogenous/corrections/load_growth_scale.csv
     load_profiles = correction_tables.scale_load_growth(load_profiles, reeds_path, hierarchy)
 
     # Adjusting load profiles by distribution loss factor

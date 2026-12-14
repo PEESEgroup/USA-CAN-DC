@@ -22,9 +22,9 @@ positive variables
   INV_LOADSITE(r,t)               "--MW-- capacity of flexibly sited load installed in model year"
   OP_LOADSITE(r,allh,t)           "--MW-- operations of flexibly sited load"
   CAP_DATACENTER(r,t)             "--MW-- cumulative data center IT load by BA"
-  V4_RGGI_ALLOW(t)                "--metric tons-- EWSI4 V4: RGGI cap allowances bought at the minimum reserve price"
-  V4_RGGI_CCR1(t)                 "--metric tons-- EWSI4 V4: RGGI Cost Containment Reserve tier 1 allowances"
-  V4_RGGI_CCR2(t)                 "--metric tons-- EWSI4 V4: RGGI Cost Containment Reserve tier 2 allowances"
+  EXT_RGGI_ALLOW(t)                "--metric tons-- RGGI cap allowances bought at the minimum reserve price"
+  EXT_RGGI_CCR1(t)                 "--metric tons-- RGGI Cost Containment Reserve tier 1 allowances"
+  EXT_RGGI_CCR2(t)                 "--metric tons-- RGGI Cost Containment Reserve tier 2 allowances"
   INV_DATACENTER(r,t)             "--MW-- data center IT load added in model year by BA"
   INV_DATACENTER_SC(r,datacenter_sc_bin,t) "--MW-- endogenous data center IT load added from a supply-curve bin"
   DATACENTER_BASE_TRAIN(r,allh,t) "--MW-- baseline training workload intensity on the IT-power basis"
@@ -37,8 +37,8 @@ positive variables
   DATACENTER_TRAIN_FLEX_FLOW(r,datacenter_train_route,t) "--MWh-- flexible training assigned directly from a source to a legal execution timeslice"
   DATACENTER_INFER_ROUTE(r,rr,allh,t) "--MW-work-- batch inference originating in r and executed in rr in the same timeslice (frozen-demand mode only)"
   DATACENTER_INFER_ROUTE_INT(r,rr,allh,t) "--MW-work-- interactive inference originating in r and executed in rr over a latency-eligible link (frozen-demand mode only)"
-  DATACENTER_INFER_ROUTE_DAY(r,rr,datacenter_service,datacenter_train_day,t) "--MWh-work per day occurrence-- day-ahead inference allocation from origin r to destination rr (Phase 3)"
-  DATACENTER_TRAIN_ALLOC(r,t) "--MW-work-- EWSI4 annual-average training placed in region r from its country training pool"
+  DATACENTER_INFER_ROUTE_DAY(r,rr,datacenter_service,datacenter_train_day,t) "--MWh-work per day occurrence-- day-ahead inference allocation from origin r to destination rr"
+  DATACENTER_TRAIN_ALLOC(r,t) "--MW-work-- Annual-average training placed in region r from its country training pool"
 
 * capacity and investment variables
   CAP_SDBIN(i,v,r,ccseason,sdbin,t)        "--MW-- generation power capacity by storage duration bin for relevant technologies"
@@ -153,16 +153,16 @@ Variables
 * siting modes. datacenter_sc_capacity(r,"dc61") is itself zeroed in b_inputs.gms
 * for regions with no priced-bin (dc1-dc60) capacity, so no separate bypass for
 * the uncapped bin is needed here.
-* EWSI4 V4: RGGI allowance supply (cap and two CCR tiers); zero in years without v4_rggi
-V4_RGGI_ALLOW.up(t)$v4_rggi(t,"cap") = v4_rggi(t,"cap") ;
-V4_RGGI_CCR1.up(t)$v4_rggi(t,"cap") = v4_rggi(t,"ccr1_qty") ;
-V4_RGGI_CCR2.up(t)$v4_rggi(t,"cap") = v4_rggi(t,"ccr2_qty") ;
-V4_RGGI_ALLOW.fx(t)$[not v4_rggi(t,"cap")] = 0 ;
-V4_RGGI_CCR1.fx(t)$[not v4_rggi(t,"cap")] = 0 ;
-V4_RGGI_CCR2.fx(t)$[not v4_rggi(t,"cap")] = 0 ;
-* EWSI4 V4: cogeneration (every gas-ct vintage in regions with v4_mingen_chp) is not upgraded into another technology
-* either (an upgrade would also remove it from eq_v4_mingen_chp); see the retiretech rule in b_inputs.gms
-UPGRADES.fx(ii,v,r,t)$[v4_mingen_chp(r)$sum{i$[gas_ct(i)$upgrade_from(ii,i)], 1 }] = 0 ;
+* RGGI allowance supply (cap and two CCR tiers); zero in years without ext_rggi
+EXT_RGGI_ALLOW.up(t)$ext_rggi(t,"cap") = ext_rggi(t,"cap") ;
+EXT_RGGI_CCR1.up(t)$ext_rggi(t,"cap") = ext_rggi(t,"ccr1_qty") ;
+EXT_RGGI_CCR2.up(t)$ext_rggi(t,"cap") = ext_rggi(t,"ccr2_qty") ;
+EXT_RGGI_ALLOW.fx(t)$[not ext_rggi(t,"cap")] = 0 ;
+EXT_RGGI_CCR1.fx(t)$[not ext_rggi(t,"cap")] = 0 ;
+EXT_RGGI_CCR2.fx(t)$[not ext_rggi(t,"cap")] = 0 ;
+* Cogeneration (every gas-ct vintage in regions with ext_mingen_chp) is not upgraded into another technology
+* either (an upgrade would also remove it from eq_ext_mingen_chp); see the retiretech rule in b_inputs.gms
+UPGRADES.fx(ii,v,r,t)$[ext_mingen_chp(r)$sum{i$[gas_ct(i)$upgrade_from(ii,i)], 1 }] = 0 ;
 
 INV_DATACENTER_SC.fx(r,datacenter_sc_bin,t)$[
     (not datacenter_r(r))
@@ -196,7 +196,7 @@ EQUATION
   eq_datacenter_country_siting(country,t) "--MW-- Endogenous data center IT load preserves country cumulative totals"
  eq_datacenter_total_siting(t)          "--MW-- Endogenous data center IT load preserves combined cumulative totals"
  eq_datacenter_base_train(r,allh,t)     "--MW-- baseline training workload intensity"
- eq_datacenter_train_pool(country,t)    "--MW-work-- EWSI4: each country's training pool is placed exactly once within that country"
+ eq_datacenter_train_pool(country,t)    "--MW-work-- Each country's training pool is placed exactly once within that country"
  eq_datacenter_base_infer(r,allh,t)     "--MW-- baseline inference workload intensity"
  eq_datacenter_infer_rigid(r,allh,t) "--MW-- inference workload is rigid"
  eq_datacenter_infer_exec(r,allh,t)   "--MW-work-- frozen-mode executed inference equals local demand minus exports plus imports in the same timeslice"
@@ -208,7 +208,7 @@ EQUATION
  eq_datacenter_infer_day_class(r,datacenter_service,datacenter_train_day,t) "--MWh-work-- day-ahead exports of a class cannot exceed the origin's daily work of that class"
  eq_datacenter_infer_day_total(r,datacenter_train_day,t) "--MWh-work-- domestic plus international day-ahead exports share one total-inference budget"
  eq_datacenter_infer_day_cross(r,datacenter_train_day,t) "--MWh-work-- international day-ahead exports are within the cross-border budget"
- eq_datacenter_train_reference_local(r,allh,t) "--MW-- Phase 3: training reference profile is the local baseline (no spatial moves)"
+ eq_datacenter_train_reference_local(r,allh,t) "--MW-- Training reference profile is the local baseline (no spatial moves)"
  eq_datacenter_train_spatial_conservation(r,datacenter_train_day,t) "--MWh/day-- daily source training work is assigned exactly once"
  eq_datacenter_train_spatial_share(r,datacenter_train_day,t) "--MWh/day-- daily interregional training allocation limit"
  eq_datacenter_train_reference(r,datacenter_train_day,allh,t) "--MWh-- daily spatial allocation becomes destination reference MW"
@@ -262,10 +262,10 @@ eq_interconnection_queues(tg,r,t)         "--MW-- capacity deployment limit base
  eq_min_cf(i,r,t)                              "--MWh-- minimum capacity factor constraint for each generator fleet, applied to (i,r)"
  eq_max_daily_cf(i,r,allszn,t)                 "--MWh-- maximum daily capacity factor constraint for any technology with maxdailycf(i,t) specified"
  eq_mingen_fixed(i,v,r,allh,t)                 "--MW-- Generation in each timeslice must be greater than mingen_fixed * available capacity"
- eq_v4_mingen_chp(i,v,r,allh,t)                "--MW-- EWSI4 V4: existing gas-ct (industrial cogeneration) runs at least v4_mingen_chp * available capacity"
- eq_v4_can_wind_build(t)                       "--MW-- EWSI4 V4: endogenous onshore wind in Canada is limited to v4_build_limit('can_wind') per year"
- eq_v4_datacenter_share(r,t)                   "--MW-- EWSI4 V4: data center IT capacity is limited by a share of local non-DC load (at least the exogenous path)"
- eq_v4_datacenter_build(r,t)                   "--MW-- EWSI4 V4: data center IT additions are limited per year (at least the exogenous path)"
+ eq_ext_mingen_chp(i,v,r,allh,t)                "--MW-- Existing gas-ct (industrial cogeneration) runs at least ext_mingen_chp * available capacity"
+ eq_ext_can_wind_build(t)                       "--MW-- Endogenous onshore wind in Canada is limited to ext_build_limit('can_wind') per year"
+ eq_ext_datacenter_share(r,t)                   "--MW-- Data center IT capacity is limited by a share of local non-DC load (at least the exogenous path)"
+ eq_ext_datacenter_build(r,t)                   "--MW-- Data center IT additions are limited per year (at least the exogenous path)"
  eq_mingen_lb(r,allh,allszn,t)                 "--MW-- lower bound on minimum generation level"
  eq_mingen_ub(r,allh,allszn,t)                 "--MW-- upper bound on minimum generation level"
  eq_minloading(i,v,r,allh,allhh,t)             "--MW-- minimum loading across same-season hours"
@@ -676,27 +676,26 @@ eq_datacenter_total_siting(t)
 ;
 
 * ---------------------------------------------------------------------------
-* EWSI4 V4: with endogenous siting, a region's data center IT capacity may not exceed the larger of
+* With endogenous siting, a region's data center IT capacity may not exceed the larger of
 *   (1) its exogenous path,
-*   (2) the IT capacity whose average load equals v4_dc_limits("share") times the region's average non-DC load,
+*   (2) the IT capacity whose average load equals ext_dc_limits("share") times the region's average non-DC load,
 *   (3) what it must hold anyway: this year's retained-exogenous floor (the same floor as eq_datacenter_state_floor)
 *       plus the endogenous supply-curve capacity already sited in earlier solve years (fixed, read via .l).
-* Term (3) (2026-11-16) keeps the problem feasible when a region that is already at the share cap must still take
-* its retained-exogenous increment (Sw_DatacenterEndogenousShare < 1): V4 C4 run 3 was infeasible in 2034 in MB
-* (1,986.25 MW sited + 42.5 MW mandatory increment > 2,026.99 MW cap). A region at the cap gets no new endogenous
-* capacity; in every year where the old cap was feasible, (3) <= the old cap, so earlier results are unchanged.
-eq_v4_datacenter_share(r,t)
+* Term (3) keeps the problem feasible when a region that is already at the share cap must still take its
+* retained-exogenous increment (Sw_DatacenterEndogenousShare < 1). A region at the cap gets no new endogenous
+* capacity.
+eq_ext_datacenter_share(r,t)
     $[tmodel(t)
     $datacenter_r(r)
-    $v4_dc_limits("share")
+    $ext_dc_limits("share")
     $(Sw_DatacenterDeploymentType>0)
     $(yeart(t)>Sw_DatacenterLayoutYear)
     $(not Sw_PCM)]..
 
     max(datacenter_it_exog_r(r,t),
-        v4_dc_limits("share")
+        ext_dc_limits("share")
         * sum{h$h_rep(h), hours(h) * load_exog_static(r,h,t) } / sum{h$h_rep(h), hours(h) }
-        / v4_dc_limits("load_per_it"),
+        / ext_dc_limits("load_per_it"),
         datacenter_it_min_r(r,t)
         + (1 - Sw_DatacenterEndogenousShare)
           * (datacenter_it_exog_r(r,t) - datacenter_it_min_r(r,t))
@@ -709,18 +708,18 @@ eq_v4_datacenter_share(r,t)
 ;
 
 * ---------------------------------------------------------------------------
-* EWSI4 V4: with endogenous siting, a region adds at most v4_dc_limits("build_mw_per_yr") MW of IT capacity
+* With endogenous siting, a region adds at most ext_dc_limits("build_mw_per_yr") MW of IT capacity
 * per year, or its exogenous addition if that is larger.
-eq_v4_datacenter_build(r,t)
+eq_ext_datacenter_build(r,t)
     $[tmodel(t)
     $datacenter_r(r)
-    $v4_dc_limits("build_mw_per_yr")
+    $ext_dc_limits("build_mw_per_yr")
     $(Sw_DatacenterDeploymentType>0)
     $(yeart(t)>Sw_DatacenterLayoutYear)
     $(not Sw_PCM)]..
 
     max(datacenter_it_exog_r(r,t) - sum{tt$tprev(t,tt), datacenter_it_exog_r(r,tt) },
-        v4_dc_limits("build_mw_per_yr") * (yeart(t) - sum{tt$tprev(t,tt), yeart(tt) }))
+        ext_dc_limits("build_mw_per_yr") * (yeart(t) - sum{tt$tprev(t,tt), yeart(tt) }))
 
     =g=
 
@@ -749,12 +748,12 @@ eq_datacenter_base_train(r,h,t)
 
     + datacenter_demand_annual(r,"train",t)$(Sw_DatacenterDemandMode = 1)
 
-* EWSI4: training placed from the country pool (long-horizon placement, constant
+* Training placed from the country pool (long-horizon placement, constant
 * within the year; the local 25%/3h deferral then applies as before)
     + DATACENTER_TRAIN_ALLOC(r,t)$Sw_DatacenterDemandOrigin
 ;
 
-* EWSI4 country training pools: every MW-work of a country's pool is placed in
+* Country training pools: every MW-work of a country's pool is placed in
 * that country's data-center regions; no cross-border training, no training
 * origin regions and no training communication flows.
 eq_datacenter_train_pool(country,t)
@@ -768,7 +767,7 @@ eq_datacenter_train_pool(country,t)
 ;
 
 * ---------------------------------------------------------------------------
-* EWSI4: also defined for origins without data-center capacity (they must route
+* Also defined for origins without data-center capacity (they must route
 * all of their inference to eligible destinations).
 eq_datacenter_base_infer(r,h,t)
     $[tmodel(t)$(datacenter_r(r) or datacenter_origin_r(r))]..
@@ -804,7 +803,7 @@ eq_datacenter_infer_rigid(r,h,t)
 eq_datacenter_infer_exec(r,h,t)
     $[tmodel(t)$(datacenter_r(r) or datacenter_origin_r(r))$(Sw_DatacenterDemandMode = 1)]..
 
-* (no local execution where there is no data-center capacity: EWSI4 origins
+* (no local execution where there is no data-center capacity: origins
 * outside datacenter_r must export all of their requests)
     DATACENTER_INFER(r,h,t)$datacenter_r(r)
 
@@ -815,7 +814,7 @@ eq_datacenter_infer_exec(r,h,t)
     + sum{rr$datacenter_infer_link(rr,r), DATACENTER_INFER_ROUTE(rr,r,h,t) }
     - sum{rr$datacenter_infer_link_int(r,rr), DATACENTER_INFER_ROUTE_INT(r,rr,h,t) }
     + sum{rr$datacenter_infer_link_int(rr,r), DATACENTER_INFER_ROUTE_INT(rr,r,h,t) }
-* Phase 3 day-ahead routes: one allocation per day, executed in the request
+* Day-ahead routes: one allocation per day, executed in the request
 * timeslice with the ORIGIN's profile (phi/Delta_h), so a spiky origin profile
 * stays spiky at the destination and nothing is deferred.
     - sum{(rr,datacenter_service,datacenter_train_day)$[
@@ -856,9 +855,9 @@ eq_datacenter_infer_day_total(r,datacenter_train_day,t)
 
     =g=
 
-* EWSI4: domestic interactive delivery is service provision common to all cases,
+* Domestic interactive delivery is service provision common to all cases,
 * not E/W/S mobility, so only batch exports draw on this budget.
-* EWSI4 correction (final pre-launch checks): an origin with no exogenous data-center
+* An origin with no exogenous data-center
 * capacity in t has no local execution option, so its DOMESTIC batch delivery is
 * likewise mandatory service provision; without this the budget (25 % of total
 * inference) is below the batch share of such origins and the LP is infeasible.
@@ -1003,7 +1002,7 @@ eq_datacenter_train_reference(r,datacenter_train_day,h,t)
         * DATACENTER_TRAIN_SPATIAL(rr,datacenter_train_day,r,t)}
 ;
 
-* Phase 3 (Sw_DatacenterTrainLocalOnly=1): training executes where it
+* With Sw_DatacenterTrainLocalOnly=1: training executes where it
 * originates; the reference profile is the local baseline and no training
 * spatial variable, route or movement cost exists.
 eq_datacenter_train_reference_local(r,h,t)
@@ -1882,27 +1881,27 @@ eq_mingen_fixed(i,v,r,h,t)
 ;
 
 * ---------------------------------------------------------------------------
-* EWSI4 V4: industrial cogeneration (existing gas-ct in regions with v4_mingen_chp) serves process
+* Industrial cogeneration (existing gas-ct in regions with ext_mingen_chp) serves process
 * steam and on-site load, so it runs at least a fixed share of its available capacity.
-eq_v4_mingen_chp(i,v,r,h,t)
-    $[tmodel(t)$v4_mingen_chp(r)$gas_ct(i)$initv(v)$valgen(i,v,r,t)
+eq_ext_mingen_chp(i,v,r,h,t)
+    $[tmodel(t)$ext_mingen_chp(r)$gas_ct(i)$initv(v)$valgen(i,v,r,t)
     $(not Sw_PCM)]..
 
     GEN(i,v,r,h,t)
 
     =g=
 
-    v4_mingen_chp(r) * avail(i,r,h) * CAP(i,v,r,t)
+    ext_mingen_chp(r) * avail(i,r,h) * CAP(i,v,r,t)
 ;
 
 * ---------------------------------------------------------------------------
-* EWSI4 V4: endogenous onshore wind built in Canada per solve step is limited to
-* v4_build_limit("can_wind") MW per year (prescribed/exogenous builds are not in INV).
-eq_v4_can_wind_build(t)
-    $[tmodel(t)$v4_build_limit("can_wind")$sum{tt$tprev(t,tt), 1 }
+* Endogenous onshore wind built in Canada per solve step is limited to
+* ext_build_limit("can_wind") MW per year (prescribed/exogenous builds are not in INV).
+eq_ext_can_wind_build(t)
+    $[tmodel(t)$ext_build_limit("can_wind")$sum{tt$tprev(t,tt), 1 }
     $(not Sw_PCM)]..
 
-    v4_build_limit("can_wind") * (yeart(t) - sum{tt$tprev(t,tt), yeart(tt) })
+    ext_build_limit("can_wind") * (yeart(t) - sum{tt$tprev(t,tt), yeart(tt) })
 
     =g=
 
@@ -2013,7 +2012,7 @@ eq_interconnection_queues(tg,r,t)
         INV(i,newv,r,tt) + INV_REFURB(i,newv,r,tt)$[refurbtech(i)$Sw_Refurb] }
 ;
 
-* No unused penalty variable when queue constraints are off (EWSI4 V2)
+* No unused penalty variable when queue constraints are off
 CAP_ABOVE_LIM.fx(tg,r,t)$Sw_NoGenQueue = 0 ;
 
 *===============================
@@ -3050,16 +3049,16 @@ eq_emit_accounting(etype,e,r,t)$[emit_modeled(e,r,t)$tmodel(t)]..
 
 eq_RGGI_cap(t)$[tmodel(t)$(yeart(t)>=RGGI_start_yr)$Sw_RGGI]..
 
-    RGGI_cap(t)$[not v4_rggi(t,"cap")]
+    RGGI_cap(t)$[not ext_rggi(t,"cap")]
 
-* EWSI4 V4: in years with v4_rggi, the allowances bought (cap at the floor price plus the CCR tiers)
-    + (V4_RGGI_ALLOW(t) + V4_RGGI_CCR1(t) + V4_RGGI_CCR2(t))$v4_rggi(t,"cap")
+* In years with ext_rggi, the allowances bought (cap at the floor price plus the CCR tiers)
+    + (EXT_RGGI_ALLOW(t) + EXT_RGGI_CCR1(t) + EXT_RGGI_CCR2(t))$ext_rggi(t,"cap")
 
     =g=
 
-    sum{r$[RGGI_r(r)$(not v4_rggi(t,"cap"))], EMIT("process","CO2",r,t) }
-* EWSI4 V4: eleven-state market (adds v4_rggi_add states) in years with v4_rggi
-    + sum{r$v4_rggi_r(r,t), EMIT("process","CO2",r,t) }
+    sum{r$[RGGI_r(r)$(not ext_rggi(t,"cap"))], EMIT("process","CO2",r,t) }
+* Eleven-state market (adds ext_rggi_add states) in years with ext_rggi
+    + sum{r$ext_rggi_r(r,t), EMIT("process","CO2",r,t) }
 ;
 
 * ---------------------------------------------------------------------------

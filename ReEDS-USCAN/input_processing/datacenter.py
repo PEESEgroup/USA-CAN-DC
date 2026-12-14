@@ -1115,7 +1115,7 @@ def _read_case_hour_maps(inputs_case):
 
 
 def _case_inference_multiplier(reeds_path, inputs_case, region_timezones, trace, sw):
-    """v3 weekday-only multiplier (default), or the EWSI4 week-aware conserving one when
+    """Legacy weekday-only multiplier (default), or the week-aware conserving one when
     Sw_DatacenterDemandOrigin=1 (input_processing/datacenter_origin.py)."""
     if int(float(sw.get("Sw_DatacenterDemandOrigin", 0))) == 1:
         import datacenter_origin
@@ -1534,7 +1534,7 @@ def main(reeds_path, inputs_case):
         raise ValueError("Sw_DatacenterSpatialFlexScope must be one of 0, 1, or 2.")
     from input_processing import datacenter_service
 
-    ewsi = datacenter_service.read_ewsi_switches(sw)
+    dc_sw = datacenter_service.read_datacenter_switches(sw)
 
     datacenter_dir = os.path.join(reeds_path, "inputs", "datacenter")
 
@@ -1608,7 +1608,7 @@ def main(reeds_path, inputs_case):
         region_col=region_col,
     )
     supply_curve = _append_supply_curve_overflow_bin(supply_curve, inputs_case)
-    if ewsi["backstop_mode"] == 1:
+    if dc_sw["backstop_mode"] == 1:
         # Finite siting supply: keep the dc61 row for the GAMS domain, but give
         # it zero capacity so it can never absorb investment.
         supply_curve.loc[
@@ -1705,7 +1705,7 @@ def main(reeds_path, inputs_case):
     # legacy mode (Sw_DatacenterDemandMode=0) only empty placeholders are
     # written so the GAMS includes stay valid.
     distance_km = None
-    if ewsi["demand_mode"]:
+    if dc_sw["demand_mode"]:
         _, distance_km = _make_region_distance_lookup(
             reeds_path, inputs_case, hierarchy, region_col
         )
@@ -1713,7 +1713,7 @@ def main(reeds_path, inputs_case):
         reeds_path=reeds_path,
         inputs_case=inputs_case,
         sw=sw,
-        ewsi=ewsi,
+        dc_sw=dc_sw,
         hierarchy=hierarchy,
         region_col=region_col,
         scenario=scenario,

@@ -1,7 +1,7 @@
-"""EWSI4 V4: Canadian investment tax credits for Canadian regions (used by calc_financial_inputs.py).
+"""Canadian investment tax credits for Canadian regions (used by calc_financial_inputs.py).
 
 ReEDS computes tax credits per technology only, so with incentives_suffix=obbba Canadian plants would also get the US
-PTC/ITC. From the final data table inputs/capacity_exogenous/ewsi4_v4/incentives_can.csv this module always
+PTC/ITC. From the final data table inputs/capacity_exogenous/corrections/incentives_can.csv this module always
 writes inputs_case/itc_frac_monetized_can.csv. Its presence switches GAMS to country-specific credits
 (b_inputs.gms, d1_financials.gms, c_supplyobjective.gms, e_report.gms):
 - Canadian regions: capital cost multiplier uses this Canadian ITC (refundable, full reduction of the depreciation

@@ -826,8 +826,8 @@ def subset_to_valid_regions(
 
 
 def apply_hydcf_can_scale(df, reeds_path, county_ba=None):
-    """Final data correction (EWSI4 V3/V4): hydcf multiplier by BA and hydro tech from
-    inputs/capacity_exogenous/ewsi4_v4/hydcf_can_scale.csv. It keeps monthly energy unchanged when Canadian
+    """Final data correction: hydcf multiplier by BA and hydro tech from
+    inputs/capacity_exogenous/corrections/hydcf_can_scale.csv. It keeps monthly energy unchanged when Canadian
     hydro capacity moves from CODERS effective to installed capacity (scale = effective / installed of the
     aggregation region). BAs and techs not in the table keep a multiplier of 1.
     county_ba: Series county -> BA, used when df is the county-level file (r = county)."""
@@ -1732,7 +1732,7 @@ def write_miscellaneous_files(
     ).to_csv(os.path.join(inputs_case,'prm_annual.csv'))
 
     # Add capacity deployment limits based on interconnection queue data
-    # EWSI4 V2 (GSw_NoGenQueue=1): the queue file is not read and no limits reach the model
+    # With GSw_NoGenQueue=1: the queue file is not read and no limits reach the model
     if int(sw.get('GSw_NoGenQueue', 0)):
         write_empty_file(os.path.join(inputs_case,'cap_limit.csv'))
     else:

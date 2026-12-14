@@ -365,7 +365,7 @@ hours_daily(allh) = 0 ;
 hours_daily(h_rep) = %GSw_HourlyChunkLengthRep% ;
 hours_daily(h_stress) = %GSw_HourlyChunkLengthStress% ;
 
-* Phase 3 day-ahead inference routing: daily origin work E and request profile.
+* Day-ahead inference routing: daily origin work E and request profile.
 * With D(o,k,h,t) = annual(o,k,t) * multiplier(o,h) (origin local clock):
 *   E(o,k,s,t) = sum_{h in s} Delta_h * D(o,k,h,t)                [MWh-work/day]
 *   phi(o,s,h) = Delta_h * multiplier(o,h) / sum_{h' in s} Delta_h' * multiplier(o,h')
@@ -689,8 +689,8 @@ m_cf(i,v,r,h,t)$[cf_tech(i)$valcap(i,v,r,t)$cf_rsc(i,v,r,h,t)$cf_adj_t(i,v,t)] =
     * cf_adj_t(i,v,t)
     * (avail(i,r,h)$[not pvb(i) and not hydro(i)] + 1$(pvb(i) or hydro(i)) );
 
-* EWSI4 V3: existing Canadian onshore wind (vintages init-* and new1 = built before 2021 with
-* ivt_suffix=small) calibrated to StatCan generation; cf_can_wind_exist_adj is empty unless V3
+* Existing Canadian onshore wind (vintages init-* and new1 = built before 2021 with
+* ivt_suffix=small) calibrated to StatCan generation; cf_can_wind_exist_adj is empty unless the table exists
 m_cf(i,v,r,h,t)$[onswind(i)$(initv(v) or sameas(v,"new1"))$cf_can_wind_exist_adj(r)$m_cf(i,v,r,h,t)] =
     min(1, m_cf(i,v,r,h,t) * cf_can_wind_exist_adj(r)) ;
 

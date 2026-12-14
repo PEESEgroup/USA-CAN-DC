@@ -1,11 +1,11 @@
-"""Final input-data corrections of ReEDS-USCAN (EWSI4 V4; default since 2026-12-05).
+"""Input-data corrections of ReEDS-USCAN.
 
-The V4 data review found errors in the original input data. Where a correction is a whole file or is keyed by unit,
+A data review found errors in the original input data. Where a correction is a whole file or is keyed by unit,
 state or supply-curve point, it has been written into the original input file itself (unit database, exogenous and
 prescribed wind/PV capacity, wind supply curve, state CO2 caps, RPS/CES fractions, offshore requirements, years until
 endogenous, technology bans, AEO 2025 reference gas prices). The corrections that remain are tables in
-inputs/capacity_exogenous/ewsi4_v4/, expressed in model regions or applied to processed profiles. They are always
-applied: there is no switch and no earlier data version (V1-V3 were wrong and have been removed).
+inputs/capacity_exogenous/corrections/, expressed in model regions or applied to processed profiles. They are always
+applied: there is no switch.
 
 The region-keyed tables use the region names of inputs/hierarchy_usacan_aggreg.csv (aggreg column). RegionMap
 relates them through BAs (and counties) to the regions of any case: other hierarchy files, BA, county or mixed
@@ -14,8 +14,8 @@ message. A transmission correction acts on the network lines that cross the boun
 in proportion to their capacity (can_trancap_overrides). A per-region value is broadcast to the parts of a split
 zone; a region that merges zones with different values gets their capacity-weighted mean.
 
-All siting and offshore variants of the source files carry the corrections (script/ewsi/bake_v4_into_variants.py),
-and every natural-gas scenario has Canadian columns (script/ewsi/build_canadian_gas_columns.py).
+All siting and offshore variants of the source files carry the corrections, and every natural-gas scenario has
+Canadian columns.
 """
 
 import os
@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 #: Folder (under inputs/capacity_exogenous/) holding the correction tables
-DIRNAME = 'ewsi4_v4'
+DIRNAME = 'corrections'
 
 
 def folder(reeds_path):
@@ -175,8 +175,7 @@ def spread(current, target, mode, fallback=None):
 
 
 #: The unit database (inputs/capacity_exogenous/ReEDS_generator_database_final_EIA-NEMS.csv) is local-only
-#: (> 5 MB, .gitignore). Its corrected version has this sha256; on a machine that still has the original
-#: database, run `python script/ewsi/bake_v4_data_into_inputs.py --unitdb` once.
+#: (> 5 MB, .gitignore). Its corrected version, part of the input data, has this sha256.
 UNITDB_NAME = 'ReEDS_generator_database_final_EIA-NEMS.csv'
 UNITDB_SHA256 = 'd5f8613c2f8fb126806143982c6dcdb7a1b932266091ef33977780f3b7bd42a8'
 
@@ -191,4 +190,4 @@ def check_unit_database(path):
     if sha != UNITDB_SHA256:
         raise ValueError(
             f'{path} is not the corrected unit database (sha256 {sha}, expected {UNITDB_SHA256}). '
-            'Run `python script/ewsi/bake_v4_data_into_inputs.py --unitdb` once on this machine.')
+            'Use the corrected unit database supplied with the input data.')

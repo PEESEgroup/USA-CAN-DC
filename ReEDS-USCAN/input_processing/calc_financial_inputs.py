@@ -482,11 +482,11 @@ def calc_financial_inputs(inputs_case, reeds_path=None):
         ['i', 'country', 't', 'itc_frac', 'itc_tax_equity_penalty']
     ].to_csv(os.path.join(inputs_case, 'itc_fractions.csv'), index=False)
 
-    # Final data (EWSI4 V4): Canadian ITC for Canadian regions, from
-    # inputs/capacity_exogenous/ewsi4_v4/incentives_can.csv
+    # Final data: Canadian ITC for Canadian regions, from
+    # inputs/capacity_exogenous/corrections/incentives_can.csv
     if reeds_path is not None:
         can_incentives.write_can_itc(reeds_path, inputs_case, tech_groups, df_ivt, modeled_years)
-        # Final data (EWSI4 V4): GAMS-side tables (carbon price, build limits, data center limits,
+        # Final data: GAMS-side tables (carbon price, build limits, data center limits,
         # cogeneration, RGGI), filtered to the regions and states of the case
         correction_tables.copy_gams_tables(
             reeds_path, inputs_case, sw.get('GSw_CanWindBuildLimit', -1), sw.get('GSw_DCShareCap', -1))

@@ -129,7 +129,7 @@ def get_ccseason_peaks_median_weatheryear(
     load_in, hmap_allyrs, sw, inputs_case, hierarchy, h2ccseason, val_r_all, years,
 ):
     """
-    GSw_PRMPeakWeatherYears = 'median' (EWSI4 V4S, 2026-11-28): seasonal peak demand for the planning
+    GSw_PRMPeakWeatherYears = 'median': seasonal peak demand for the planning
     reserve margin taken from the median weather year instead of GSw_HourlyWeatherYears.
 
     For every weather year y in resource_adequacy_years and every model year t, get_ccseason_peaks_hourly
@@ -1060,7 +1060,7 @@ def main(sw, reeds_path, inputs_case, periodtype='rep', make_plots=1):
 
     prm_peak_weatheryears = str(sw.get('GSw_PRMPeakWeatherYears', 'default'))
     if prm_peak_weatheryears == 'median':
-        ### EWSI4 V4S (2026-11-28): planning peak from the median weather year of each
+        ### Planning peak from the median weather year of each
         ### GSw_PRM_hierarchy_level region and ccseason (see get_ccseason_peaks_median_weatheryear)
         peak_all, prm_peak_chosen = get_ccseason_peaks_median_weatheryear(
             load_in=load_in, hmap_allyrs=hmap_allyrs, sw=sw, inputs_case=inputs_case,

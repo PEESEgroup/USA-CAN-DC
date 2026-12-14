@@ -57,8 +57,8 @@ sys_costs /
   op_datacenter_infer_routing
   op_datacenter_water_access
   op_fuelcosts_gas_unallocated
-  op_v4_carbon_price_can
-  op_v4_rggi_allowances
+  op_ext_carbon_price_can
+  op_ext_rggi_allowances
 /,
 
 sys_costs_inv(sys_costs) /
@@ -111,8 +111,8 @@ sys_costs_op(sys_costs) /
   op_datacenter_infer_routing
   op_datacenter_water_access
   op_fuelcosts_gas_unallocated
-  op_v4_carbon_price_can
-  op_v4_rggi_allowances
+  op_ext_carbon_price_can
+  op_ext_rggi_allowances
 /,
 
 rev_cat "categories for renvenue streams" /load, res_marg, oper_res, rps, charge /,
@@ -488,8 +488,8 @@ co2_price(t)$tmodel_new(t) = (1 / cost_scale) * (1 / pvf_onm(t)) * eq_annual_cap
 
 rggi_price(t)$tmodel_new(t) = (1 / cost_scale) * (1 / pvf_onm(t)) * eq_RGGI_cap.m(t) ;
 rggi_quant(t)$tmodel_new(t) = RGGI_cap(t) ;
-* EWSI4 V4: allowances bought in years with v4_rggi (cap at the floor plus CCR tiers)
-rggi_quant(t)$[tmodel_new(t)$v4_rggi(t,"cap")] = V4_RGGI_ALLOW.l(t) + V4_RGGI_CCR1.l(t) + V4_RGGI_CCR2.l(t) ;
+* Allowances bought in years with ext_rggi (cap at the floor plus CCR tiers)
+rggi_quant(t)$[tmodel_new(t)$ext_rggi(t,"cap")] = EXT_RGGI_ALLOW.l(t) + EXT_RGGI_CCR1.l(t) + EXT_RGGI_CCR2.l(t) ;
 
 state_cap_and_trade_price(st,t)$tmodel_new(t) =
     (1 / cost_scale) * (1 / pvf_onm(t))
@@ -1347,12 +1347,12 @@ systemcost_techba("op_vom_costs",i,r,t)$tmodel_new(t)  =
                     hours(h) * cost_prod(i,v,r,t) * PRODUCE.l(p,i,v,r,h,t) }$Sw_Prod
 ;
 
-* EWSI4 V4: Canadian carbon price (a transfer, included in cost_vom by b_inputs.gms) reported on its own;
-* zero unless the V4 carbon table exists
-systemcost_techba("op_v4_carbon_price_can",i,r,t)$tmodel_new(t) =
-    sum{(v,h)$[valgen(i,v,r,t)$v4_co2_vom(i,v,r,t)], hours(h) * v4_co2_vom(i,v,r,t) * GEN.l(i,v,r,h,t) } ;
-systemcost_techba("op_vom_costs",i,r,t)$systemcost_techba("op_v4_carbon_price_can",i,r,t) =
-    systemcost_techba("op_vom_costs",i,r,t) - systemcost_techba("op_v4_carbon_price_can",i,r,t) ;
+* Canadian carbon price (a transfer, included in cost_vom by b_inputs.gms) reported on its own;
+* zero unless the carbon price table exists
+systemcost_techba("op_ext_carbon_price_can",i,r,t)$tmodel_new(t) =
+    sum{(v,h)$[valgen(i,v,r,t)$ext_co2_vom(i,v,r,t)], hours(h) * ext_co2_vom(i,v,r,t) * GEN.l(i,v,r,h,t) } ;
+systemcost_techba("op_vom_costs",i,r,t)$systemcost_techba("op_ext_carbon_price_can",i,r,t) =
+    systemcost_techba("op_vom_costs",i,r,t) - systemcost_techba("op_ext_carbon_price_can",i,r,t) ;
 
 systemcost_techba("op_consume_vom",i,r,t)$[tmodel_new(t)$consume(i)] = systemcost_techba("op_vom_costs",i,r,t)$tmodel_new(t) ;
 systemcost_techba("op_vom_costs",i,r,t)$[tmodel_new(t)$consume(i)] = 0 ;
@@ -1578,7 +1578,7 @@ systemcost_ba("op_spurline_fom",r,t)$tmodel_new(t) =
     }
 ;
 
-* --- EWSI data-center objective terms (reporting only; same expressions as c_supplyobjective.gms) ---
+* --- Data-center objective terms (reporting only; same expressions as c_supplyobjective.gms) ---
 * direct water consumption access cost at the execution region
 systemcost_ba("op_datacenter_water_access",r,t)$[tmodel_new(t)$datacenter_r(r)] =
     sum{(st,h)$[datacenter_r_st_weight(r,st,t)$h_rep(h)],
@@ -1607,14 +1607,14 @@ systemcost_ba("op_fuelcosts_gas_unallocated",r,t)$[tmodel_new(t)$(Sw_GasCurve = 
     sum{cendiv$[r_cendiv(r,cendiv)$(not repgasquant(cendiv,t))$sum{rr$r_cendiv(rr,cendiv), 1 }],
         gascost_cendiv(cendiv,t) / sum{rr$r_cendiv(rr,cendiv), 1 } } ;
 
-* EWSI4 V4: RGGI allowance purchases (a transfer; in the objective, c_supplyobjective.gms), split over the
-* market's regions by their CO2 emissions; zero unless the V4 RGGI table exists
-systemcost_ba("op_v4_rggi_allowances",r,t)
-    $[tmodel_new(t)$v4_rggi_r(r,t)$sum{rr$v4_rggi_r(rr,t), EMIT.l("process","CO2",rr,t) }] =
-    (v4_rggi(t,"floor") * V4_RGGI_ALLOW.l(t)
-     + v4_rggi(t,"ccr1_price") * V4_RGGI_CCR1.l(t)
-     + v4_rggi(t,"ccr2_price") * V4_RGGI_CCR2.l(t))
-    * EMIT.l("process","CO2",r,t) / sum{rr$v4_rggi_r(rr,t), EMIT.l("process","CO2",rr,t) } ;
+* RGGI allowance purchases (a transfer; in the objective, c_supplyobjective.gms), split over the
+* market's regions by their CO2 emissions; zero unless the RGGI table exists
+systemcost_ba("op_ext_rggi_allowances",r,t)
+    $[tmodel_new(t)$ext_rggi_r(r,t)$sum{rr$ext_rggi_r(rr,t), EMIT.l("process","CO2",rr,t) }] =
+    (ext_rggi(t,"floor") * EXT_RGGI_ALLOW.l(t)
+     + ext_rggi(t,"ccr1_price") * EXT_RGGI_CCR1.l(t)
+     + ext_rggi(t,"ccr2_price") * EXT_RGGI_CCR2.l(t))
+    * EMIT.l("process","CO2",r,t) / sum{rr$ext_rggi_r(rr,t), EMIT.l("process","CO2",rr,t) } ;
 
 systemcost_ba("inv_co2_network_pipe",r,t)$[tmodel_new(t)$Sw_CO2_Detail]  =
 *costs of co2 trunk pipeline investment (cost_co2_pipeline_cap already includes distance; see b_inputs)
@@ -1772,7 +1772,7 @@ error_check('z') = (
         - pvf_onm(t) * sum{(r,h), CURT.l(r,h,t) * hours(h) * cost_curt(t) }$Sw_CurtMarket
 * Hurdle costs
         + pvf_onm(t) * sum{(r,rr,trtype)$cost_hurdle(r,rr,t), tran_hurdle_cost_ann(r,rr,trtype,t) }
-* EWSI training spatial move penalty (objective only; zero when training is local)
+* Training spatial move penalty (objective only; zero when training is local)
         + pvf_onm(t) * sum{(r,rr,datacenter_train_day)$[datacenter_spatial_route(r,rr)$(not sameas(r,rr))
               $sum{h$datacenter_train_day_h(datacenter_train_day,h), 1}],
               Sw_DatacenterMovePenalty * datacenter_move_distance(r,rr)
@@ -2163,11 +2163,11 @@ datacenter_move_cost_r(r,t)$tmodel_new(t) = Sw_DatacenterMovePenalty
       * datacenter_move_distance(r,rr)
       * DATACENTER_TRAIN_SPATIAL.l(r,datacenter_train_day,rr,t) } ;
 
-* --- EWSI reporting: service demand D, installed servers K and facility load
+* --- Reporting: service demand D, installed servers K and facility load
 * are reported separately. Workload units are MWh-work (IT-equivalent at the
 * reference-path performance); these are NOT measured tokens. Annual values use
 * representative timeslices only, like the other data-center outputs.
-* EWSI4: every inference origin is reported, with or without servers; with Sw_DatacenterDemandOrigin=1
+* Every inference origin is reported, with or without servers; with Sw_DatacenterDemandOrigin=1
 * training has no regional origin (it is a country pool, reported in datacenter_origin_demand_country; its
 * regional execution allocation is datacenter_train_alloc_r)
 datacenter_origin_demand_r(r,datacenter_service,t)$[tmodel_new(t)$(datacenter_r(r) or datacenter_origin_r(r))] =
@@ -2180,7 +2180,7 @@ datacenter_origin_demand_r(r,datacenter_service,t)$[tmodel_new(t)$(datacenter_r(
                                           $(not Sw_DatacenterDemandMode)] ) } ;
 datacenter_origin_demand_country(country,datacenter_service,t)$tmodel_new(t) =
     sum{r$r_country(r,country), datacenter_origin_demand_r(r,datacenter_service,t) }
-* EWSI4 country training pool (annual-average MW-work x representative hours)
+* Country training pool (annual-average MW-work x representative hours)
     + [datacenter_train_pool(country,t) * sum{h$h_rep(h), hours(h) }]$[sameas(datacenter_service,"train")
                                                                        $Sw_DatacenterDemandOrigin] ;
 datacenter_it_cap_country(country,t)$tmodel_new(t) =
@@ -2193,7 +2193,7 @@ datacenter_infer_route_annual(r,rr,t)$[tmodel_new(t)$datacenter_infer_link(r,rr)
     sum{h$h_rep(h), hours(h) * DATACENTER_INFER_ROUTE.l(r,rr,h,t) } ;
 datacenter_infer_route_int_annual(r,rr,t)$[tmodel_new(t)$datacenter_infer_link_int(r,rr)] =
     sum{h$h_rep(h), hours(h) * DATACENTER_INFER_ROUTE_INT.l(r,rr,h,t) } ;
-* Phase 3 day-ahead routes. Per-occurrence day allocations, and annual
+* Day-ahead routes. Per-occurrence day allocations, and annual
 * routed work = sum_s w_s X, kept separately for representative and stress
 * days (stress days carry ReEDS' small stress weights).
 datacenter_infer_route_day_out(r,rr,datacenter_service,datacenter_train_day,t)$[
@@ -2210,10 +2210,10 @@ datacenter_infer_route_day_stress(r,rr,datacenter_service,t)$[
     sum{datacenter_train_day$sum{h$[datacenter_train_day_h(datacenter_train_day,h)$h_stress(h)], 1 },
         datacenter_train_day_weight(datacenter_train_day)
         * DATACENTER_INFER_ROUTE_DAY.l(r,rr,datacenter_service,datacenter_train_day,t) } ;
-* EWSI4 delivery classes (Sw_DatacenterDemandOrigin=1), annual rep basis, by origin:
+* Delivery classes (Sw_DatacenterDemandOrigin=1), annual rep basis, by origin:
 * mandatory domestic service delivery (origin without exogenous data-center
 * capacity in t, all classes), domestic interactive delivery and optional domestic
-* batch mobility of origins with capacity, and cross-border mobility (W1 only).
+* batch mobility of origins with capacity, and cross-border mobility (only when allowed).
 datacenter_infer_mandatory_delivery_r(r,t)$[tmodel_new(t)$Sw_DatacenterDemandOrigin$(datacenter_it_exog_r(r,t) = 0)] =
     sum{(rr,datacenter_service)$(not datacenter_cross_border(r,rr)),
         datacenter_infer_route_day_annual(r,rr,datacenter_service,t) } ;

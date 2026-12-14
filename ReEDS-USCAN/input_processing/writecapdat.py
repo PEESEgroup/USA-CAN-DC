@@ -654,7 +654,7 @@ def main(reeds_path, inputs_case, agglevel, regions):
                     .drop(columns='month'))
     # Average monthly data to get factor values by ccseason
     hydcapadj_ccszn = hydcapadj_ccszn.groupby(['*i','r','ccseason']).mean().reset_index()
-    ## Final data correction (EWSI4 V3, independent review 1d): Canadian dispatchable hydro dispatches at
+    ## Final data correction: Canadian dispatchable hydro dispatches at
     ## installed MW, but its firm (PRM) contribution uses CODERS effective MW for daily-pondage plants and
     ## installed MW for regulated monthly reservoirs (regions not in the table or the case keep factor 1).
     ## Zones are translated to this case's regions; a region that merges zones with different factors gets
@@ -675,7 +675,7 @@ def main(reeds_path, inputs_case, agglevel, regions):
     hydcapadj_ccszn['value'] *= pd.Series(_key.map(_firm), index=hydcapadj_ccszn.index).fillna(1.0)
     hydcapadj_ccszn['value'] = hydcapadj_ccszn['value'].round(5)
 
-    ## Final data correction (EWSI4 V3): existing Canadian onshore-wind CF calibration, read by b_inputs.gms
+    ## Final data correction: existing Canadian onshore-wind CF calibration, read by b_inputs.gms
     ## with $if exist. Written here (after aggregate_regions, which only accepts runfiles-registered files);
     ## region names are model regions, domain-checked by GAMS, so rows outside the case are dropped.
     _wind_path = data_corrections.table_path(reeds_path, 'cf_can_wind_exist_adj.csv')

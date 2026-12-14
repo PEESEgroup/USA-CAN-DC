@@ -34,4 +34,4 @@ loop(datacenter_sc_bin,
 * run instead of being dropped silently.
 abort$[(Sw_DatacenterSitingBackstopMode = 1)
        and sum{r$[datacenter_r(r)$(datacenter_sc_exog_remaining(r) > 1e-6)], 1 }]
-    "Finite data-center supply curve cannot hold the retained exogenous requirement this year (PI decision required)." ;
+    "Finite data-center supply curve cannot hold the retained exogenous requirement this year." ;

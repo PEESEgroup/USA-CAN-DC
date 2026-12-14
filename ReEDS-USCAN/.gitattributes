@@ -16,6 +16,3 @@
 *.toml text eol=lf
 *.txt text eol=lf
 *.bat text eol=crlf
-current_work_package/ewsi4_mechanism_discovery/data/*.gz -filter -diff -merge binary
-current_work_package/ewsi4_v4_exploration/data/D_emp_agg.csv filter=lfs diff=lfs merge=lfs -text
-current_work_package/ewsi4_v4s_mechanisms/data/E01_emp_agg.csv filter=lfs diff=lfs merge=lfs -text
