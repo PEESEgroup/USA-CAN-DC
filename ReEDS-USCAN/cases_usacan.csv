@@ -1,4 +1,4 @@
-,Description,Choices,Default Value,EWSI4V4_C0_E0_W0_Sfix,EWSI4V4_C1_E1_W0_Sfix,EWSI4V4_C2_E0_W1_Sfix,EWSI4V4_C3_E1_W1_Sfix,EWSI4V4_C4_E1_W1_Sdom,EWSI4V4_C5_E1_W1_Scb,EWSI4V4_C6_E0_W1_Scb
+,Description,Choices,Default Value,C0_E0_W0_Sfix,C1_E1_W0_Sfix,C2_E0_W1_Sfix,C3_E1_W1_Sfix,C4_E1_W1_Sdom,C5_E1_W1_Scb,C6_E0_W1_Scb
 ignore,"0=run this case, 1=ignore this case",0; 1,0,0,0,0,0,0,0,0
 GSw_Region,Specify column from inputs/userinput/modeled_regions.csv or from {column of hierarchy.csv}/{period-delimited entries to keep from that column},,country/USA,country/USA.CAN,country/USA.CAN,country/USA.CAN,country/USA.CAN,country/USA.CAN,country/USA.CAN,country/USA.CAN
 GSw_HierarchyFile,Indicate the version of the hierarchy file to use (default=hierarchy.csv with 132 zones),default; usacan; agg125; agg69; agg54,default,usacan_aggreg,usacan_aggreg,usacan_aggreg,usacan_aggreg,usacan_aggreg,usacan_aggreg,usacan_aggreg
