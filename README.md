@@ -1,4 +1,4 @@
-# AI data-centre relocation yields more clean electricity from less capacity
+# AI data-centre siting yields more clean electricity from less capacity
 
 This folder holds the source code used for the paper, without input or output data:
 
@@ -7,6 +7,7 @@ This folder holds the source code used for the paper, without input or output da
 | `ReEDS-USCAN/` | The extended ReEDS 2.0 capacity-expansion model (United States and Canada, data-centre siting) |
 | `employment/` | Employment post-processing: data-centre (AIDC) employment model, the JEDI workflow and the 29 JEDI workbooks (`.xlsm`) used |
 | `cerf_data_centers/` | CERF-DC: GIS siting of data-centre locations in the United States and Canada |
+| `technology_finance/` | Abatement technology and financing: unit attribution, retrofit costs, the fund-allocation linear programme, additional wind and solar, cash flows |
 
 ## Original models
 
@@ -77,3 +78,17 @@ python -m cerf_data_centers.run_siting <config.yml> -o <output> --workers 4
 ```
 
 The YAML configuration and the GIS rasters it reads are input data and are not included.
+
+## technology_finance
+
+`technology_finance/` asks whether a fund built from part of the positive change in operating value added could pay for emission controls (FGD, DSI, SCR, SNCR, CO2 capture) and additional wind and solar at the units whose emissions rise. It:
+- attributes the modelled emissions to units (eGRID2023, Forms EIA-860 and EIA-923);
+- costs the retrofits with the EPA Retrofit Cost Analyzer and IPM 2023 Reference Case equations;
+- allocates the fund with linear programmes solved by HiGHS through SciPy.
+
+It reads finished ReEDS-USCAN cases and an operating ledger built from them and from the `employment/` results; neither is included. `technology_finance/README.md` lists the inputs and the run order:
+
+```bash
+export USCAN_RUNS=<folder with the case folders> TF_INPUTS=<folder with ledger.csv>
+technology_finance/run.sh
+```

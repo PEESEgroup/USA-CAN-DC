@@ -318,9 +318,9 @@ Get-Process -Id 48776 -ErrorAction SilentlyContinue
   （风资源/工程造价缺省值仍然代理，经济乘数不再代理）。详见
   `Canada_data/README.md` 和 `Canada_data/canada_data_requirements.md`。
 
-## 11. 建议给后续 Codex 的执行顺序
+## 11. 建议的执行顺序
 
-后续如果让 Codex 自动跑 JEDI，建议按这个顺序执行：
+自动运行 JEDI 时，建议按这个顺序执行：
 
 1. 检查 case 输出目录是否完整
 2. 检查 `landbosse-runtime` / `orbit-runtime` 是否存在

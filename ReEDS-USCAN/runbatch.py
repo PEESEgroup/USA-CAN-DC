@@ -46,7 +46,7 @@ def writeerrorcheck(checkfile, errorcode=17):
     if LINUXORMAC:
         return f'if [ ! -f {checkfile} ]; then echo "missing {checkfile}"; exit {errorcode}; fi\n'
     else:
-        # exit /b (not goto:eof) so the call script returns a nonzero status (G2-revised WP3.2)
+        # exit /b (not goto:eof) so the call script returns a nonzero status
         return f'\nif not exist {checkfile} (\n echo file {checkfile} missing \n exit /b {errorcode} \n) \n \n'
 
 def writescripterrorcheck(script, errorcode=18):

@@ -1,0 +1,16 @@
+https://www.epa.gov/system/files/documents/2024-05/retrofit-cost-analyzer-5.20.24.xlsx
+https://www.epa.gov/system/files/documents/2024-04/chapter-5-emission-control-technologies.pdf
+https://www.epa.gov/system/files/documents/2024-04/attachment-5-1-wet-fgd-cost-development-methodology.pdf
+https://www.epa.gov/system/files/documents/2024-04/attachment-5-2-sda-fgd-cost-development-methodology.pdf
+https://www.epa.gov/system/files/documents/2024-04/attachment-5-3-scr-cost-methodology-for-coal-fired-boilers.pdf
+https://www.epa.gov/system/files/documents/2024-04/attachment-5-5-sncr-cost-methodology-for-coal-fired-boilers.pdf
+https://www.epa.gov/system/files/documents/2024-04/attachment-5-7-dsi-cost-methodology.pdf
+https://www.epa.gov/system/files/documents/2024-04/attachment-5-10-combustion-turbine-nox-control-technology-methodology.pdf
+https://www.epa.gov/system/files/documents/2022-03/gas-fired-scr-cost-methodology.pdf
+https://www.epa.gov/system/files/documents/2024-04/chapter-6-co2-capture-storage-and-transport.pdf
+https://www.epa.gov/system/files/documents/2024-04/attachment-6-1-co2-reduction-retrofit-cost-development-methodology.pdf
+https://www.epa.gov/system/files/documents/2024-04/table-6-4-co2-storage-cost-curves-in-epa-2023-reference-case.xlsx
+https://www.epa.gov/system/files/documents/2024-04/table-6-5-co2-transportation-matrix-in-epa-2023-reference-case.xlsx
+https://www.epa.gov/system/files/documents/2025-06/egrid2023_data_rev2.xlsx
+https://www.eia.gov/electricity/data/eia860/archive/xls/eia8602023.zip
+https://www.eia.gov/electricity/data/eia923/archive/xls/f923_2023.zip
