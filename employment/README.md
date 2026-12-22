@@ -23,6 +23,23 @@ The merged top-level outputs are written directly in `employment/results/<case>/
 - `employment_run_log.md`
 - `employment_data_dictionary.csv`
 
+The two industry-level AIDC detail files (construction and operations spend impacts by producer industry) are
+written in compact form (`AIDC_employment/datacenter_employment/spend_detail.py`), since 2026-12-18:
+
+- `aidc/<name>_nonzero.csv.xz` holds only the rows with a non-zero measure. Rows whose jobs, earnings, output,
+  value added, spend and demand are all zero (30-35% of the rows, for example every operating row before any
+  data-centre capacity) are not written; a missing combination means all measures are zero.
+- `aidc/<name>_attributes.csv` holds, once per country x classification x effect x industry, the attribute
+  columns that are constant within it (industry title, method, sources, URLs, SHA-256, parameters).
+- `spend_detail.read_spend_detail(<case>/aidc, <name>)` merges them back into the full-width table.
+
+`<name>` is `datacenter_construction_spend_impacts_annual` or `datacenter_operating_spend_impacts_annual`.
+The full-width CSV written before was about 0.9 GB per case (95% of the results folder); the compact form
+is about 70 MB. `employment/compact_spend_detail.py --delete <case>` converts a result folder of an earlier
+run (full-width `.csv` or `.csv.xz`): it checks that every non-zero row is restored exactly, that every row
+left out is all zero and that the totals are unchanged before it deletes the full-width file
+(`results/spend_detail_compaction_log.csv`).
+
 Merged monetary values are constant 2024 USD using the explicit assumptions in
 `employment/monetary_basis.yml`. Price-year conversion uses
 `inputs/financials/deflator.csv` rather than CPI-U. US AIDC impacts are generated directly on a

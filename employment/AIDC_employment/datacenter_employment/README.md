@@ -60,8 +60,8 @@ Outputs are written to `AIDC_employment/datacenter_employment/results/<case-name
 | `datacenter_operating_impacts_annual.csv` | direct/indirect/induced/total operating jobs by `st`, `impact_year`, `scenario` |
 | `datacenter_operating_impacts_annual_summary.csv` | same, summed across states |
 | `datacenter_campus_impacts_annual.csv` | construction + operations annual campus totals by region, year and scenario |
-| `datacenter_construction_spend_impacts_annual.csv` | component/producer-industry construction demand and I-O effects |
-| `datacenter_operating_spend_impacts_annual.csv` | non-electric vendor demand plus direct-payroll PCE demand by producer industry |
+| `datacenter_construction_spend_impacts_annual_nonzero.csv.xz` + `_attributes.csv` | component/producer-industry construction demand and I-O effects (compact form, see `spend_detail.py`) |
+| `datacenter_operating_spend_impacts_annual_nonzero.csv.xz` + `_attributes.csv` | non-electric vendor demand plus direct-payroll PCE demand by producer industry; only rows with a non-zero measure, static attributes once per industry key; `spend_detail.read_spend_detail()` restores the full-width table (see `employment/README.md`) |
 | `datacenter_electricity_impacts_annual.csv` | electricity demand and I-O effects, explicitly excluded from campus totals |
 | `datacenter_context.csv` | supplementary electric-load context (MW), never merged into the jobs columns |
 | `assumptions_used.csv` | full parameter audit trail for the run |

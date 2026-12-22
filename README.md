@@ -1,4 +1,4 @@
-# AI data-centre siting yields more clean electricity from less capacity
+# AI data-centre siting can raise sulphur emissions where operating value added falls
 
 This folder holds the source code used for the paper, without input or output data:
 

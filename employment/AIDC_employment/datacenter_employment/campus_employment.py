@@ -62,6 +62,7 @@ from .public_bea_lq_io import (
     apply_public_bea_construction,
     apply_public_bea_operations,
 )
+from .spend_detail import write_spend_detail
 from .spend_io import (
     DEFAULT_CONSTRUCTION_LOCALIZATION_PATH,
     DEFAULT_MARGIN_PATH,
@@ -1322,9 +1323,8 @@ def main() -> None:
             construction_detail = _normalize_output_2024_usd(
                 pd.concat(detail_frames, ignore_index=True)
             )
-            construction_detail.to_csv(
-                output_dir / "datacenter_construction_spend_impacts_annual.csv",
-                index=False,
+            write_spend_detail(
+                construction_detail, output_dir, "datacenter_construction_spend_impacts_annual"
             )
         elif args.indirect_method == "spend_io" and not construction.empty:
             construction, construction_detail = apply_construction_spend_io(
@@ -1338,9 +1338,8 @@ def main() -> None:
             )
             construction = _mark_spend_io_metadata(construction)
             construction_detail = _normalize_output_2024_usd(construction_detail)
-            construction_detail.to_csv(
-                output_dir / "datacenter_construction_spend_impacts_annual.csv",
-                index=False,
+            write_spend_detail(
+                construction_detail, output_dir, "datacenter_construction_spend_impacts_annual"
             )
         elif not construction.empty:
             construction = _mark_legacy_ratio(construction)
@@ -1466,10 +1465,7 @@ def main() -> None:
                 operations["economic_method_version"] = ECONOMIC_METHOD_VERSION
             if args.indirect_method == "spend_io":
                 operations = _mark_spend_io_metadata(operations)
-            vendor_detail.to_csv(
-                output_dir / "datacenter_operating_spend_impacts_annual.csv",
-                index=False,
-            )
+            write_spend_detail(vendor_detail, output_dir, "datacenter_operating_spend_impacts_annual")
             electricity_detail.to_csv(
                 output_dir / "datacenter_electricity_impacts_annual.csv",
                 index=False,

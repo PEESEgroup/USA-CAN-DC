@@ -13,7 +13,8 @@ Cost (2024$), for each commissioning year 2030, 2032, 2034, 2035: overnight capi
 year (ReEDS cost_cap) times the ReEDS financing multiplier WITHOUT tax credits (cost_cap_fin_mult_noITC; the fund
 pays the gross cost; credits are a separate sensitivity), plus the bin's site cost (ReEDS rsc 'cost': spur line,
 reinforcement, site adder) with the ReEDS resource financing multiplier of 1, annualised with the ReEDS capital
-recovery factor of that year, plus fixed O&M (ATB 2024 moderate). The overnight cost (no financing adjustment) is
+recovery factor of that year, plus fixed O&M (ATB 2024 moderate; UPV per kW AC divided by the inverter loading
+ratio). The overnight cost (no financing adjustment) is
 the physical investment used in the cash-flow ledger. Capacity factors: the case's representative-period profiles
 times cf_adj_t of the new vintage (rrd.py), as ReEDS m_cf.
 """
@@ -35,8 +36,11 @@ CCR_EPA = 0.143
 
 
 def fom24(year=ONLINE_YEAR):
-    from rrd import to24
-    return {k: v[year] * 1000 * to24(2022) for k, v in FOM_BY_YEAR.items()}  # USD/MW-yr
+    """Fixed O&M in 2024 USD per MW-yr of candidate capacity. ATB 2024 gives UPV fixed O&M per kW AC; candidates are
+    in MW DC (as ReEDS invests), so UPV is divided by the inverter loading ratio, as plantcostprep.py does for ReEDS."""
+    from rrd import to24, runs
+    ilr = float(pd.read_csv(runs["C5"] / "inputs_case" / "scalars.csv", header=None, index_col=0)[1]["ilr_utility"])
+    return {k: v[year] * 1000 * to24(2022) / (ilr if k == "upv" else 1.0) for k, v in FOM_BY_YEAR.items()}  # USD/MW-yr
 
 
 def catalogue(case="C5", year_cost=ONLINE_YEAR, last_year=2035):
