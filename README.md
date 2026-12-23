@@ -1,4 +1,4 @@
-# AI data-centre siting can raise sulphur emissions where operating value added falls
+# Power grids can place sulphur emissions away from the economic gains from AI data centres
 
 This folder holds the source code used for the paper, without input or output data:
 
